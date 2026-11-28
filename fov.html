@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>화각 시뮬레이터 – 학교 망원경 길잡이</title>
+  <meta name="description" content="망원경, 아이피스, 바로우, 카메라 설정값을 넣으면 시야(화각)를 계산하고 달·행성·성운이 시야에 얼마나 들어오는지 그림으로 보여 줘요.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="fov-page">
+  <a class="skip" href="#sim">본문으로 건너뛰기</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">학교 망원경 길잡이</a>
+    <nav aria-label="주요 메뉴">
+      <a href="index.html">활용 가이드</a>
+      <a href="fov.html" aria-current="page">화각 시뮬레이터</a>
+      <a href="recommend.html">망원경 추천</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="fov-intro">
+      <h1>화각 시뮬레이터</h1>
+      <p>망원경과 아이피스(또는 카메라) 값을 넣고 천체를 고르면, 그 천체가 시야에 얼마나 들어오는지 같은 축척으로 그려 보여 줘요.</p>
+    </section>
+
+    <div class="sim" id="sim">
+      <div class="viewer-col">
+        <div class="viewer">
+          <canvas id="view" role="img" aria-label="시야 그림"></canvas>
+          <p class="view-legend" id="view-legend"></p>
+          <p class="view-verdict" id="view-verdict" aria-hidden="true"></p>
+        </div>
+        <div class="readout" aria-live="polite">
+          <p class="verdict" id="verdict"></p>
+          <dl class="stats" id="stats"></dl>
+          <p class="advice" id="advice"></p>
+        </div>
+      </div>
+
+      <form class="controls" id="controls" onsubmit="return false" aria-label="시뮬레이션 설정">
+        <fieldset class="ctl">
+          <legend>보는 방법</legend>
+          <div class="seg" role="radiogroup" aria-label="보는 방법">
+            <label><input type="radio" name="mode" value="eyepiece" checked> 아이피스로 보기</label>
+            <label><input type="radio" name="mode" value="camera"> 카메라로 찍기</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="ctl">
+          <legend>천체</legend>
+          <label class="field">관측할 천체
+            <select id="object"></select>
+          </label>
+          <p class="hint" id="object-note"></p>
+        </fieldset>
+
+        <fieldset class="ctl">
+          <legend>망원경</legend>
+          <label class="field">모델
+            <select id="scope"></select>
+          </label>
+          <div class="pair">
+            <label class="field">구경
+              <span class="unit"><input type="number" id="ap" min="10" max="1000" step="1" inputmode="decimal"> mm</span>
+            </label>
+            <label class="field">초점거리
+              <span class="unit"><input type="number" id="fl" min="50" max="6000" step="1" inputmode="decimal"> mm</span>
+            </label>
+          </div>
+          <label class="field">바로우·리듀서
+            <select id="barlow">
+              <option value="1">사용 안 함 (1×)</option>
+              <option value="0.63">리듀서 0.63×</option>
+              <option value="0.8">리듀서 0.8×</option>
+              <option value="2">바로우 2×</option>
+              <option value="3">바로우 3×</option>
+            </select>
+          </label>
+          <p class="hint">바로우는 초점거리를 늘려 배율을 높이고, 리듀서는 줄여 시야를 넓혀요.</p>
+        </fieldset>
+
+        <fieldset class="ctl" id="ep-set">
+          <legend>아이피스</legend>
+          <label class="field">종류
+            <select id="ep-preset"></select>
+          </label>
+          <div class="pair">
+            <label class="field">초점거리
+              <span class="unit"><input type="number" id="ep" min="2" max="60" step="0.5" inputmode="decimal"> mm</span>
+            </label>
+            <label class="field">겉보기 시야
+              <span class="unit"><input type="number" id="afov" min="30" max="120" step="1" inputmode="decimal"> °</span>
+            </label>
+          </div>
+          <p class="hint">아이피스 옆면에 "25mm", "52°"처럼 적혀 있어요. 겉보기 시야가 없으면 플뢰슬은 52°로 두세요.</p>
+        </fieldset>
+
+        <fieldset class="ctl" id="cam-set" hidden>
+          <legend>카메라</legend>
+          <label class="field">센서
+            <select id="cam-preset"></select>
+          </label>
+          <div class="pair">
+            <label class="field">센서 가로
+              <span class="unit"><input type="number" id="sw" min="1" max="60" step="0.1" inputmode="decimal"> mm</span>
+            </label>
+            <label class="field">센서 세로
+              <span class="unit"><input type="number" id="sh" min="1" max="60" step="0.1" inputmode="decimal"> mm</span>
+            </label>
+          </div>
+          <p class="hint">카메라를 망원경 초점면에 직접 연결하는 방식(직초점) 기준이에요.</p>
+        </fieldset>
+      </form>
+    </div>
+
+    <section class="fov-help" aria-labelledby="fov-help-title">
+      <h2 id="fov-help-title">이렇게 계산해요</h2>
+      <dl class="terms">
+        <dt>배율</dt><dd>(망원경 초점거리 × 바로우·리듀서 배수) ÷ 아이피스 초점거리</dd>
+        <dt>실시야(아이피스)</dt><dd>아이피스 겉보기 시야 ÷ 배율. 겉보기 시야를 쓰는 근사식이라 실제와 5% 안팎 차이가 날 수 있어요.</dd>
+        <dt>화각(카메라)</dt><dd>2 × arctan(센서 크기 ÷ (2 × 실제 초점거리))를 가로·세로 각각 계산해요.</dd>
+        <dt>아이피스로 보이는 크기</dt><dd>천체의 겉보기 크기 × 배율. 맨눈으로 본 보름달(약 31′)과 비교해 보여 줘요.</dd>
+      </dl>
+      <p class="note">천체 그림은 크기와 모양을 비교하기 위한 단순한 그림이에요. 행성 크기는 지구와의 거리에 따라 달라지고, 성운·은하는 눈으로 보면 그림보다 훨씬 희미해요. 망원경 종류에 따라 실제 상은 상하나 좌우가 뒤집혀 보여요.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>망원경 초점거리는 각 제조사·판매처 공개 사양 기준이에요. 천체 크기는 대표값이라 관측 시기에 따라 달라질 수 있어요.</p>
+  </footer>
+
+  <script src="fov.js"></script>
+</body>
+</html>

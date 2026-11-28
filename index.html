@@ -3,76 +3,204 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>망원경 고르기 – 과학 선생님을 위한 망원경 추천</title>
-  <meta name="description" content="수업 방식, 학생 수, 예산에 맞춰 학교에서 쓸 천체망원경을 추천해 드려요.">
+  <title>망원경 활용 가이드 – 학교 망원경 길잡이</title>
+  <meta name="description" content="망원경의 기본 수치, 배율과 시야, 관측 준비와 순서, 대상별 관측 요령, 태양 관측 안전까지 과학 선생님을 위한 망원경 활용 가이드.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip" href="#finder">본문으로 건너뛰기</a>
+  <a class="skip" href="#ch-numbers">본문으로 건너뛰기</a>
 
   <header class="site-header">
-    <a class="brand" href="#top">망원경 고르기</a>
+    <a class="brand" href="index.html">학교 망원경 길잡이</a>
     <nav aria-label="주요 메뉴">
-      <a href="#finder">추천받기</a>
-      <a href="#catalog">전체 목록</a>
-      <a href="#guide">고르는 법</a>
-      <a href="#sun-safety">태양 관측 안전</a>
+      <a href="index.html" aria-current="page">활용 가이드</a>
+      <a href="fov.html">화각 시뮬레이터</a>
+      <a href="recommend.html">망원경 추천</a>
     </nav>
   </header>
 
-  <main id="top">
-    <section class="sky" id="finder" aria-labelledby="finder-title">
+  <main>
+    <section class="sky sky-guide" aria-labelledby="guide-hero-title">
       <svg class="graticule" aria-hidden="true" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
         <g fill="none" stroke="currentColor" stroke-width="1">
-          <circle cx="980" cy="760" r="300"/>
-          <circle cx="980" cy="760" r="430"/>
-          <circle cx="980" cy="760" r="560"/>
-          <circle cx="980" cy="760" r="690"/>
-          <line x1="980" y1="760" x2="300" y2="-40"/>
-          <line x1="980" y1="760" x2="620" y2="-40"/>
-          <line x1="980" y1="760" x2="980" y2="-40"/>
-          <line x1="980" y1="760" x2="1300" y2="40"/>
+          <circle cx="980" cy="760" r="300"/><circle cx="980" cy="760" r="430"/>
+          <circle cx="980" cy="760" r="560"/><circle cx="980" cy="760" r="690"/>
+          <line x1="980" y1="760" x2="300" y2="-40"/><line x1="980" y1="760" x2="620" y2="-40"/>
+          <line x1="980" y1="760" x2="980" y2="-40"/><line x1="980" y1="760" x2="1300" y2="40"/>
         </g>
         <g fill="currentColor" class="stars">
           <circle cx="842" cy="168" r="3"/><circle cx="905" cy="210" r="2"/><circle cx="960" cy="198" r="2.5"/>
           <circle cx="1012" cy="242" r="2"/><circle cx="1068" cy="230" r="3.2"/><circle cx="1104" cy="300" r="2"/>
-          <circle cx="1040" cy="320" r="2.4"/>
-          <circle cx="640" cy="90" r="1.4"/><circle cx="720" cy="300" r="1.2"/><circle cx="1150" cy="120" r="1.6"/>
-          <circle cx="560" cy="210" r="1.1"/><circle cx="1180" cy="420" r="1.3"/><circle cx="780" cy="420" r="1"/>
+          <circle cx="1040" cy="320" r="2.4"/><circle cx="640" cy="90" r="1.4"/><circle cx="1150" cy="120" r="1.6"/>
         </g>
         <polyline class="asterism" points="842,168 905,210 960,198 1012,242 1068,230 1104,300 1040,320 1012,242" fill="none" stroke="currentColor" stroke-width="1"/>
       </svg>
-
       <div class="sky-inner">
-        <h1 id="finder-title">우리 학교에 맞는 망원경 찾기</h1>
-        <p class="lede">질문 7개에 답하면 수업 방식, 학생 수, 예산에 맞는 망원경 3대를 골라 드려요.</p>
-
-        <div class="wizard" id="wizard">
-          <div class="wizard-head">
-            <p class="step-count" id="step-count" aria-live="polite"></p>
-            <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
-          </div>
-          <fieldset class="question" id="question">
-            <legend id="q-title"></legend>
-            <p class="q-hint" id="q-hint"></p>
-            <div class="options" id="q-options"></div>
-          </fieldset>
-          <div class="wizard-nav">
-            <button type="button" class="btn-ghost" id="btn-back">이전 질문</button>
-            <button type="button" class="btn-red" id="btn-next" hidden>다음</button>
-          </div>
-        </div>
-
-        <div class="results" id="results" hidden tabindex="-1" aria-live="polite"></div>
+        <h1 id="guide-hero-title">망원경 활용 가이드</h1>
+        <p class="lede">망원경을 처음 맡은 선생님도 첫 관측회를 준비할 수 있도록, 관측에 꼭 필요한 개념과 순서를 차례대로 정리했어요.</p>
+        <nav class="toc" aria-label="가이드 목차">
+          <ol>
+            <li><a href="#ch-numbers">망원경의 세 가지 숫자</a></li>
+            <li><a href="#ch-power">배율과 시야</a></li>
+            <li><a href="#ch-angles">하늘의 크기 재기</a></li>
+            <li><a href="#ch-prepare">관측 전 준비</a></li>
+            <li><a href="#ch-steps">관측 순서</a></li>
+            <li><a href="#ch-targets">대상별 관측 요령</a></li>
+            <li><a href="#sun-safety">태양 관측 안전</a></li>
+            <li><a href="#ch-class">수업에 활용하기</a></li>
+          </ol>
+        </nav>
       </div>
     </section>
 
-    <section class="safety" id="sun-safety" aria-labelledby="safety-title">
-      <div class="safety-inner">
-        <h2 id="safety-title">태양을 볼 때는 꼭 지켜 주세요</h2>
+    <div class="chapters">
+      <section class="chapter" id="ch-numbers" aria-labelledby="h-numbers">
+        <p class="ch-num" aria-hidden="true">1</p>
+        <h2 id="h-numbers">망원경의 세 가지 숫자</h2>
+        <p>망원경 상자나 경통에는 보통 <q>130/650</q>, <q>D=150mm F=1500mm</q>처럼 숫자가 적혀 있어요. 이 숫자만 읽을 줄 알면 그 망원경으로 무엇을 잘 볼 수 있는지 대부분 알 수 있어요.</p>
+        <dl class="terms">
+          <dt>구경 (D)</dt>
+          <dd>빛을 모으는 렌즈나 거울의 지름이에요. 망원경 성능의 핵심이에요. 구경이 클수록 어두운 천체가 밝게 보이고 작은 부분까지 구분돼요. 구경이 2배가 되면 모으는 빛은 4배가 돼요.</dd>
+          <dt>초점거리 (F)</dt>
+          <dd>렌즈나 거울에서 상이 맺히는 곳까지의 거리예요. 초점거리가 길수록 같은 아이피스로 더 크게(고배율로) 보이고, 짧을수록 넓은 하늘이 한 번에 들어와요.</dd>
+          <dt>초점비 (F수)</dt>
+          <dd>초점거리를 구경으로 나눈 값이에요. 650 ÷ 130 = f/5처럼 써요. f/4~6처럼 작으면 넓은 시야에 유리하고, f/10 이상이면 달·행성을 크게 보기에 유리해요.</dd>
+        </dl>
+        <div class="callout">
+          <h3>구경으로 미리 짐작해 보기</h3>
+          <ul>
+            <li><strong>최대 유효 배율</strong>은 구경(mm) × 2 정도예요. 130mm라면 약 260배까지가 한계이고, 그 이상은 커지기만 하고 흐려져요.</li>
+            <li><strong>분해능</strong>(두 점을 구분하는 능력)은 약 116 ÷ 구경(mm) 초(″)예요. 130mm라면 약 0.9″예요.</li>
+            <li><strong>한계 등급</strong>(볼 수 있는 가장 어두운 별)은 대략 2 + 5 × log₁₀(구경 mm)예요. 130mm라면 약 12.6등급이에요. 맑고 어두운 하늘 기준이라 도심에서는 훨씬 낮아요.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="chapter" id="ch-power" aria-labelledby="h-power">
+        <p class="ch-num" aria-hidden="true">2</p>
+        <h2 id="h-power">배율과 시야</h2>
+        <p>배율은 망원경 본체가 아니라 <strong>어떤 아이피스(접안렌즈)를 끼우느냐</strong>로 정해져요. 같은 망원경도 아이피스를 바꾸면 저배율로 넓게, 고배율로 크게 볼 수 있어요.</p>
+        <div class="formulas">
+          <p><span class="f-name">배율</span><span class="f-eq">망원경 초점거리 ÷ 아이피스 초점거리</span></p>
+          <p><span class="f-name">실시야</span><span class="f-eq">아이피스 겉보기 시야 ÷ 배율</span></p>
+          <p><span class="f-name">사출동공</span><span class="f-eq">구경 ÷ 배율</span></p>
+        </div>
+        <p>아이피스에는 초점거리(예: 25mm)와 <strong>겉보기 시야</strong>(예: 52°)가 적혀 있어요. 겉보기 시야는 아이피스를 들여다볼 때 둥근 시야가 얼마나 넓게 느껴지는지를 뜻하고, 이를 배율로 나눈 값이 실제 하늘에서 보이는 넓이(<strong>실시야</strong>)예요.</p>
+        <p><strong>사출동공</strong>은 아이피스에서 나오는 빛 다발의 굵기예요. 7mm보다 크면 눈동자에 다 들어가지 못해 빛이 버려지고, 0.5mm보다 작으면 상이 어둡고 흐려져요. 성운은 2~5mm, 행성은 0.7~1.5mm 정도가 보기 좋아요.</p>
+
+        <form class="mini-calc" id="mini-calc" aria-labelledby="mini-title" onsubmit="return false">
+          <h3 id="mini-title">직접 계산해 보기</h3>
+          <div class="mini-fields">
+            <label>망원경 구경 <span><input type="number" id="mc-ap" value="130" min="20" max="600" inputmode="decimal"> mm</span></label>
+            <label>망원경 초점거리 <span><input type="number" id="mc-fl" value="650" min="100" max="5000" inputmode="decimal"> mm</span></label>
+            <label>아이피스 초점거리 <span><input type="number" id="mc-ep" value="25" min="2" max="60" inputmode="decimal"> mm</span></label>
+            <label>아이피스 겉보기 시야 <span><input type="number" id="mc-afov" value="52" min="30" max="120" inputmode="decimal"> °</span></label>
+          </div>
+          <output class="mini-out" id="mini-out" for="mc-ap mc-fl mc-ep mc-afov" aria-live="polite"></output>
+          <p class="mini-link">천체가 이 시야에 얼마나 들어오는지는 <a href="fov.html">화각 시뮬레이터</a>에서 그림으로 확인할 수 있어요.</p>
+        </form>
+      </section>
+
+      <section class="chapter" id="ch-angles" aria-labelledby="h-angles">
+        <p class="ch-num" aria-hidden="true">3</p>
+        <h2 id="h-angles">하늘의 크기 재기</h2>
+        <p>하늘에서 크기와 거리는 <strong>각도</strong>로 재요. 1도(°)는 60분(′), 1분은 60초(″)예요. 보름달의 지름이 약 0.5°(31′)라는 것만 기억해 두어도 다른 천체의 크기를 쉽게 짐작할 수 있어요.</p>
+        <h3>손으로 재는 하늘의 각도</h3>
+        <p>팔을 쭉 뻗고 손을 하늘에 대 보세요. 사람마다 조금씩 다르지만 대략 이렇게 돼요.</p>
+        <ul class="hand-list">
+          <li><strong>새끼손가락 굵기</strong> 약 1°</li>
+          <li><strong>엄지 굵기</strong> 약 2°</li>
+          <li><strong>주먹 너비</strong> 약 10°</li>
+          <li><strong>쫙 편 손(엄지~새끼 끝)</strong> 약 20~25°</li>
+        </ul>
+        <h3>주요 천체의 겉보기 크기</h3>
+        <div class="table-wrap">
+          <table class="sizes">
+            <thead><tr><th scope="col">천체</th><th scope="col">겉보기 크기</th><th scope="col">보름달과 비교</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">달</th><td>약 31′</td><td>기준</td></tr>
+              <tr><th scope="row">태양</th><td>약 32′</td><td>거의 같음</td></tr>
+              <tr><th scope="row">목성</th><td>약 30~50″</td><td>달의 약 40분의 1</td></tr>
+              <tr><th scope="row">토성(고리 포함)</th><td>약 35~45″</td><td>달의 약 45분의 1</td></tr>
+              <tr><th scope="row">오리온 대성운 M42</th><td>약 65′ × 60′</td><td>달의 약 2배</td></tr>
+              <tr><th scope="row">안드로메다은하 M31</th><td>약 190′ × 60′</td><td>긴 쪽이 달의 약 6배</td></tr>
+              <tr><th scope="row">플레이아데스 성단 M45</th><td>약 110′</td><td>달의 약 3.5배</td></tr>
+              <tr><th scope="row">고리 성운 M57</th><td>약 1.4′ × 1′</td><td>달의 약 20분의 1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">행성의 크기는 지구와의 거리에 따라 달라져요. 성운·은하는 사진에 찍히는 크기 기준이라 눈으로는 더 작게 느껴져요.</p>
+        <h3>천체의 위치를 말하는 두 가지 방법</h3>
+        <dl class="terms">
+          <dt>고도·방위각</dt>
+          <dd>지금 내가 선 자리에서 본 위치예요. 지평선에서 몇 도 위(고도), 북쪽에서 시계 방향으로 몇 도(방위각)인지로 나타내요. 시간이 지나면 계속 바뀌어요.</dd>
+          <dt>적경·적위</dt>
+          <dd>하늘에 고정된 좌표예요. 지구의 경도·위도를 하늘에 옮긴 것과 같아서 성도나 앱에서 천체를 찾을 때 써요. 자동 도입 망원경도 이 좌표로 천체를 찾아가요.</dd>
+        </dl>
+      </section>
+
+      <section class="chapter" id="ch-prepare" aria-labelledby="h-prepare">
+        <p class="ch-num" aria-hidden="true">4</p>
+        <h2 id="h-prepare">관측 전 준비</h2>
+        <dl class="terms">
+          <dt>날씨와 시상</dt>
+          <dd>구름이 없는 것만큼 대기가 얼마나 안정적인지(시상)도 중요해요. 별이 심하게 반짝이는 날은 대기가 흔들리는 날이라 행성이 일렁여 보여요.</dd>
+          <dt>달의 위상</dt>
+          <dd>보름 무렵에는 달빛 때문에 성운·은하가 잘 안 보여요. 성운을 보려면 그믐 무렵을, 달을 보려면 상현·하현 무렵을 고르세요.</dd>
+          <dt>망원경 온도 맞추기</dt>
+          <dd>따뜻한 실내에서 꺼낸 망원경은 바깥 온도에 적응할 때까지 상이 흔들려요. 관측 30분~1시간 전에 밖에 내놓으세요. 구경이 큰 반사식일수록 오래 걸려요.</dd>
+          <dt>파인더 맞추기</dt>
+          <dd>보조 망원경(파인더)과 본 망원경이 같은 곳을 보도록 낮에 먼 건물 꼭대기나 전봇대로 미리 맞춰 두세요. 밤에 맞추려면 훨씬 어려워요. 낮에 맞출 때 태양 쪽으로는 절대 돌리지 마세요.</dd>
+          <dt>눈을 어둠에 적응시키기</dt>
+          <dd>어두운 곳에서 20~30분은 지나야 눈이 충분히 적응해요. 휴대폰 화면이나 흰 손전등을 보면 처음부터 다시 적응해야 하니 붉은빛 손전등을 쓰고, 앱은 야간(붉은) 모드로 바꾸세요.</dd>
+          <dt>준비물</dt>
+          <dd>붉은빛 손전등, 여분 건전지나 보조 배터리, 성도 앱, 따뜻한 옷, 관측 기록지, 학생 동선을 표시할 야광 테이프.</dd>
+        </dl>
+      </section>
+
+      <section class="chapter" id="ch-steps" aria-labelledby="h-steps">
+        <p class="ch-num" aria-hidden="true">5</p>
+        <h2 id="h-steps">관측 순서</h2>
+        <ol class="steps">
+          <li><strong>평평한 곳에 설치하기.</strong> 삼각대 다리를 단단히 고정하고 수평을 맞춰요. 자동 도입 망원경은 수평이 맞아야 정렬이 정확해요.</li>
+          <li><strong>가장 긴 아이피스(저배율)부터 끼우기.</strong> 시야가 넓어 대상을 찾기 쉬워요.</li>
+          <li><strong>파인더로 대상 겨누기.</strong> 파인더 십자선 가운데에 대상을 넣으면 본 망원경 시야에도 들어와요.</li>
+          <li><strong>초점 맞추기.</strong> 별이 가장 작은 점이 될 때까지 초점 손잡이를 천천히 돌려요.</li>
+          <li><strong>필요하면 배율 올리기.</strong> 대상을 시야 가운데에 둔 채 짧은 아이피스로 바꾸고 초점을 다시 맞춰요.</li>
+          <li><strong>학생 관측 시키기.</strong> 학생은 망원경을 손으로 잡지 않고 눈만 대도록 안내해요. 대상이 시야에서 벗어나면 교사가 다시 맞춰요.</li>
+          <li><strong>정리하기.</strong> 이슬이 맺혔으면 뚜껑을 덮지 말고 실내에서 마른 뒤에 덮어요.</li>
+        </ol>
+      </section>
+
+      <section class="chapter" id="ch-targets" aria-labelledby="h-targets">
+        <p class="ch-num" aria-hidden="true">6</p>
+        <h2 id="h-targets">대상별 관측 요령</h2>
+        <div class="target-grid">
+          <article>
+            <h3>달</h3>
+            <p>낮은 배율로 전체를 본 뒤 배율을 올려 보세요. 크레이터는 빛과 그림자의 경계선(명암 경계선) 근처에서 가장 입체적으로 보여서 보름달보다 반달 무렵이 관측하기 좋아요. 너무 눈부시면 문(달) 필터를 쓰세요.</p>
+          </article>
+          <article>
+            <h3>행성</h3>
+            <p>행성은 작아서 고배율이 필요해요. 지평선 가까이 있으면 대기 때문에 흔들리니 높이 떠올랐을 때 보세요. 목성의 갈릴레이 위성, 토성 고리는 소형 망원경으로도 보여요.</p>
+          </article>
+          <article>
+            <h3>성운·성단·은하</h3>
+            <p>어둡고 넓게 퍼져 있어 저배율과 넓은 시야가 좋아요. 대상의 살짝 옆을 보면(주변시) 희미한 부분이 더 잘 보여요. 눈으로는 대부분 회색 빛으로 보이니 사진과 다르다고 미리 알려 주세요.</p>
+          </article>
+          <article>
+            <h3>태양</h3>
+            <p>반드시 망원경 앞쪽에 끼우는 전구경 태양 필터나 태양 전용 망원경으로만 보세요. 흑점은 일반 태양 필터로, 홍염은 H-알파 태양망원경으로 보여요. 아래 안전 수칙을 꼭 확인하세요.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="chapter safety-chapter" id="sun-safety" aria-labelledby="safety-title">
+        <p class="ch-num" aria-hidden="true">7</p>
+        <h2 id="safety-title">태양 관측 안전</h2>
         <p class="safety-lede">망원경은 햇빛을 모으기 때문에 필터 없이 태양을 보면 아주 짧은 순간에도 눈이 영구적으로 다칠 수 있어요.</p>
         <ul class="safety-list">
           <li><strong>필터는 망원경 앞쪽(대물렌즈 쪽)에</strong> 끼우는 전구경 태양 필터만 쓰세요. 직접 보는 용도는 ISO 12312-2 인증 제품을 고르세요.</li>
@@ -81,84 +209,35 @@
           <li><strong>파인더(보조 망원경)는 뚜껑을 닫거나 떼어 두세요.</strong> 파인더에는 필터가 없어요.</li>
           <li><strong>관측 중에는 교사가 망원경 곁을 지켜 주세요.</strong> 필터에 흠집이나 구멍이 보이면 바로 쓰지 말고 교체하세요.</li>
         </ul>
-      </div>
-    </section>
+      </section>
 
-    <section class="catalog" id="catalog" aria-labelledby="catalog-title">
-      <div class="section-head">
-        <h2 id="catalog-title">전체 망원경 목록</h2>
-        <p>가격대와 종류로 골라 보세요. 가격은 2026년 11월에 조사한 참고가예요.</p>
-      </div>
-
-      <div class="filters">
-        <div class="filter-group" role="group" aria-labelledby="f-price-label">
-          <span class="filter-label" id="f-price-label">가격대</span>
-          <div class="chips" id="f-price"></div>
-        </div>
-        <div class="filter-group" role="group" aria-labelledby="f-type-label">
-          <span class="filter-label" id="f-type-label">종류</span>
-          <div class="chips" id="f-type"></div>
-        </div>
-        <div class="filter-group">
-          <label class="filter-label" for="f-sort">정렬</label>
-          <select id="f-sort">
-            <option value="asc">가격 낮은 순</option>
-            <option value="desc">가격 높은 순</option>
-          </select>
-        </div>
-      </div>
-
-      <p class="catalog-count" id="catalog-count" aria-live="polite"></p>
-      <ol class="entries" id="entries"></ol>
-    </section>
-
-    <section class="guide" id="guide" aria-labelledby="guide-title">
-      <div class="section-head">
-        <h2 id="guide-title">학교 망원경, 이렇게 고르세요</h2>
-      </div>
-      <div class="guide-grid">
-        <article>
-          <h3>배율보다 구경</h3>
-          <p>얼마나 크게 보이느냐는 접안렌즈로 바꿀 수 있지만, 얼마나 밝고 자세히 보이느냐는 렌즈나 거울의 지름(구경)이 정해요. 상자에 적힌 "최대 500배" 같은 숫자는 무시해도 괜찮아요.</p>
-        </article>
-        <article>
-          <h3>수업이 낮이라면 태양부터</h3>
-          <p>정규 수업 시간에 볼 수 있는 천체는 사실상 태양과 낮달뿐이에요. 낮 수업이 목적이면 전구경 태양 필터나 태양 전용 망원경을 먼저 고려하세요.</p>
-        </article>
-        <article>
-          <h3>학생이 많으면 화면으로</h3>
-          <p>접안렌즈는 한 번에 한 명만 볼 수 있어요. 한 학급이 함께 보려면 태블릿·프로젝터로 화면을 띄우는 스마트 망원경이 수업 흐름을 덜 끊어요.</p>
-        </article>
-        <article>
-          <h3>누가 옮기고 어디에 둘지</h3>
-          <p>8인치 돕소니언처럼 큰 망원경은 잘 보이지만 혼자 계단을 오르내리기 어려워요. 보관 장소와 관측 장소의 거리를 먼저 확인하세요.</p>
-        </article>
-        <article>
-          <h3>망원경 종류 한눈에</h3>
-          <dl class="types">
-            <dt>굴절식</dt><dd>렌즈로 빛을 모아요. 관리가 쉽고 지상 풍경도 볼 수 있어요.</dd>
-            <dt>반사식·돕소니언</dt><dd>거울로 빛을 모아요. 같은 값에 구경이 가장 크지만 가끔 광축을 맞춰야 해요.</dd>
-            <dt>카타디옵트릭</dt><dd>렌즈와 거울을 함께 써서 경통이 짧아요. 달·행성이 선명해요.</dd>
-            <dt>스마트 망원경</dt><dd>카메라가 내장돼 앱 화면으로 봐요. 도심에서도 성운 사진이 나와요.</dd>
-          </dl>
-        </article>
-        <article>
-          <h3>구매 전에 확인할 것</h3>
-          <p>정식 수입품인지, 국내에서 A/S를 받을 수 있는지, 학교 예산 집행 방식(학교장터 등록 여부 등)에 맞는지 판매처에 먼저 물어보세요. 해외 직구는 고장 시 수리가 어려울 수 있어요.</p>
-        </article>
-      </div>
-    </section>
+      <section class="chapter" id="ch-class" aria-labelledby="h-class">
+        <p class="ch-num" aria-hidden="true">8</p>
+        <h2 id="h-class">수업에 활용하기</h2>
+        <h3>관측 기록지에 넣을 항목</h3>
+        <ul>
+          <li>날짜, 시각, 장소, 날씨(구름 양, 별의 반짝임 정도)</li>
+          <li>관측 대상과 그 위치(고도·방향)</li>
+          <li>사용한 망원경, 아이피스, 배율</li>
+          <li>보이는 모습 스케치(시야 원을 미리 그려 두기)</li>
+          <li>사진·교과서 그림과 다른 점, 새로 궁금해진 점</li>
+        </ul>
+        <h3>탐구 활동 아이디어</h3>
+        <ul>
+          <li>같은 시각에 며칠 동안 목성의 위성 위치를 기록해 공전 주기 추정하기</li>
+          <li>며칠 간격으로 태양 흑점을 스케치해 태양의 자전 확인하기</li>
+          <li>아이피스를 바꿔 가며 배율과 시야의 관계를 직접 확인하기</li>
+          <li>화각 시뮬레이터로 예측한 시야와 실제 관측 결과 비교하기</li>
+        </ul>
+        <p class="next-links">이제 <a href="fov.html">화각 시뮬레이터</a>에서 우리 학교 망원경으로 어떤 천체가 어떻게 보일지 확인하거나, <a href="recommend.html">망원경 추천</a>에서 새 장비를 골라 보세요.</p>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
-    <p><strong>가격 안내</strong> 2026년 11월 조사 기준 참고가예요. "국내 최저가"는 국내 가격비교 사이트, "해외가 환산"은 해외 판매가를 원화로 환산한 추정치라 국내 판매가와 다를 수 있어요. 구매 전에 판매처에서 꼭 확인하세요.</p>
-    <details>
-      <summary>조사에 쓴 자료 보기</summary>
-      <ul id="sources"></ul>
-    </details>
+    <p>태양 관측 안전 수칙은 미국천문학회(AAS)의 <a href="https://eclipse.aas.org/eye-safety/optics-filters" target="_blank" rel="noopener">망원경·쌍안경용 태양 필터 안내</a>를 참고했어요. 수치 공식은 대략적인 기준이라 실제 관측 결과는 하늘 상태와 장비에 따라 달라요.</p>
   </footer>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="guide.js"></script>
 </body>
 </html>
