@@ -493,3 +493,22 @@ select {
   .tab span { font-size: var(--step-1); }
   .part-side { justify-content: start; }
 }
+
+/* 부품 탭 그룹·고르는 요령 */
+.tabs { align-items: flex-end; }
+.tab-group {
+  align-self: center; white-space: nowrap;
+  font-size: var(--step--1); color: var(--muted); font-weight: 500;
+  padding: 0 .4rem 0 1.4rem; margin-left: .6rem; border-left: 1px solid var(--line);
+}
+.tab-group:first-child { padding-left: 0; margin-left: 0; border-left: 0; }
+.tab { padding-left: .9rem; padding-right: .9rem; }
+.tab span { font-size: var(--step-1); }
+.part-tips { margin-top: 1rem; max-width: var(--measure); background: var(--paper-2); border-radius: 12px; padding: 1rem 1.2rem 1.1rem; }
+.part-tips h3 { font-size: var(--step-0); font-family: var(--sans); font-weight: 600; }
+.part-tips ul { margin: .5rem 0 0; padding-left: 1.1rem; display: grid; gap: .35rem; font-size: .9375rem; }
+@media (max-width: 860px) {
+  .tabs { flex-wrap: wrap; overflow: visible; row-gap: .2rem; }
+  .tab-group { flex-basis: 100%; border-left: 0; margin: .4rem 0 0; padding: 0; }
+  .tab { padding: .6rem .7rem .5rem; }
+}

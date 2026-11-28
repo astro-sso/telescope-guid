@@ -22,7 +22,16 @@
   function renderTabs() {
     var box = $("part-tabs");
     box.innerHTML = "";
+    var lastGroup = null;
     CATS.forEach(function (c) {
+      if (c.group !== lastGroup) {
+        var g = document.createElement("span");
+        g.className = "tab-group";
+        g.setAttribute("aria-hidden", "true");
+        g.textContent = c.group;
+        box.appendChild(g);
+        lastGroup = c.group;
+      }
       var b = document.createElement("button");
       b.type = "button";
       b.className = "tab";
@@ -36,6 +45,7 @@
       b.innerHTML = "<span></span><small></small>";
       b.querySelector("span").textContent = c.label;
       b.querySelector("small").textContent = count + "개";
+      b.setAttribute("aria-label", c.label + " (" + c.group + ", " + count + "개)");
       b.addEventListener("click", function () { selectCat(c.key, true); });
       box.appendChild(b);
     });
@@ -44,7 +54,9 @@
 
   // 화살표 키로 탭 이동
   $("part-tabs").addEventListener("keydown", function (e) {
-    var i = CATS.findIndex(function (c) { return c.key === state.cat; });
+    var focusedKey = (document.activeElement && document.activeElement.id || "").replace("tab-", "");
+    var i = CATS.findIndex(function (c) { return c.key === focusedKey; });
+    if (i < 0) i = CATS.findIndex(function (c) { return c.key === state.cat; });
     if (e.key === "ArrowRight") i = (i + 1) % CATS.length;
     else if (e.key === "ArrowLeft") i = (i - 1 + CATS.length) % CATS.length;
     else return;
@@ -59,6 +71,8 @@
     renderTabs();
     renderFilters();
     renderList();
+    var t = $("tab-" + key);
+    if (t && t.scrollIntoView) t.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
   // ---------- 필터 ----------
@@ -81,6 +95,15 @@
   function renderFilters() {
     var cat = CATS.filter(function (c) { return c.key === state.cat; })[0];
     $("part-desc").textContent = cat.desc;
+    var tipsBox = $("part-tips");
+    if (cat.tips && cat.tips.length) {
+      tipsBox.hidden = false;
+      tipsBox.innerHTML = "<h3>" + esc(cat.label) + " 고르는 요령</h3><ul>" +
+        cat.tips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>";
+    } else {
+      tipsBox.hidden = true;
+      tipsBox.innerHTML = "";
+    }
     var inCat = PARTS.filter(function (p) { return p.category === state.cat; });
     var makers = [];
     inCat.forEach(function (p) { if (makers.indexOf(p.maker) < 0) makers.push(p.maker); });
