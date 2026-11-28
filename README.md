@@ -9,24 +9,44 @@
 | `parts.html` **부품 정리** | 필수 부품(경통·가대·삼각대)과 관측 보조 부품(아이피스·바로우/리듀서·필터·대각경·파인더)을 제조사별로 정리. 제품명, 주요 스펙, 제조사/판매처 페이지 링크, 부품별 고르는 요령 |
 | `recommend.html` **망원경 추천** | 질문 7개로 망원경 3대 추천, 17개 모델 가격대·종류별 목록 |
 
+## 제품 추가·수정 (CSV)
+
+망원경과 부품 목록은 **`data/` 폴더의 CSV 파일**에서 읽어 와요. 제품을 추가하거나 고칠 때는 CSV만 수정하면 되고, 저장하면 사이트에 그대로 반영돼요.
+
+| 파일 | 반영되는 페이지 |
+|---|---|
+| `data/telescopes.csv` | 망원경 추천 |
+| `data/parts.csv` | 부품 정리 |
+
+작성 규칙, 쓸 수 있는 종류·형식 이름, 추가 예시는 **[data/README.md](data/README.md)**에 정리해 두었어요.
+CSV를 저장하면 GitHub Actions가 자동으로 검사하고, 규칙에 맞지 않는 행은 화면에서 빠져요.
+
 ## 파일 구성
 
 | 파일 | 내용 |
 |---|---|
-| `styles.css` | 세 페이지 공통 디자인 |
+| `data/telescopes.csv`, `data/parts.csv` | 제품 데이터 (여기만 고치면 돼요) |
+| `data-loader.js` | CSV 읽기·검사 (UTF-8과 엑셀 기본 저장 형식 모두 읽어요) |
+| `recommend-config.js` | 망원경 "종류" 이름, 참고 자료 목록 |
+| `parts-config.js` | 부품 종류(탭), 형식 이름, 고르는 요령 |
+| `recommend.js` / `parts.js` | 추천·부품 페이지 동작 |
 | `guide.js` | 가이드의 배율 계산기 |
-| `fov.js` | 시뮬레이터: 망원경·아이피스·센서·천체 프리셋, 계산, 그리기 |
-| `data.js` | 추천용 망원경 데이터(가격·특징·점수)와 참고 자료 |
-| `recommend.js` | 추천 질문, 점수 계산, 목록 필터 |
-| `parts-data.js` | 부품 데이터(종류, 형식, 제품, 스펙, 링크) |
-| `parts.js` | 부품 페이지 탭·필터·목록 |
+| `fov.js` | 화각 시뮬레이터 (망원경·아이피스·센서·천체 프리셋 포함) |
+| `styles.css` | 공통 디자인 |
+| `tools/check-data.js` | CSV 검사 도구 (`node tools/check-data.js`) |
+| `.github/workflows/check-data.yml` | CSV를 저장할 때마다 자동 검사 |
 
-빌드 과정 없이 `index.html`을 브라우저로 열면 바로 동작해요.
+## 내 컴퓨터에서 미리 보기
 
-## 데이터 고치기
+CSV를 불러오기 때문에 `index.html`을 파일로 바로 열면 목록이 나오지 않아요. 저장소 폴더에서 간단한 서버를 켠 뒤 브라우저로 여세요.
 
-- **추천 망원경**: `data.js`. `price`는 만 원 단위 `[최저, 최고]`, `basis`는 `"domestic"`(국내 최저가) 또는 `"overseas"`(해외가 환산 추정).
-- **부품**: `parts-data.js`. 새 부품 종류는 `PART_CATEGORIES`(group, tips 포함)와 `PART_TYPES`에 추가하고 `PARTS`에 제품을 넣으면 탭이 자동으로 생겨요. `link.kind`는 `"official"`(제조사) 또는 `"retailer"`(판매처).
+```
+python3 -m http.server 8000
+# 브라우저에서 http://localhost:8000 열기
+```
+
+## 그 밖의 데이터
+
 - **시뮬레이터 프리셋**: `fov.js` 위쪽의 `SCOPES`(구경·초점거리), `EYEPIECES`(초점거리·겉보기 시야), `SENSORS`(가로·세로 mm), `OBJECTS`(크기, 단위 분′).
 
 가격은 2026년 11월 조사 기준이에요.

@@ -3,7 +3,7 @@
 
   var CATS = window.PART_CATEGORIES;
   var TYPES = window.PART_TYPES;
-  var PARTS = window.PARTS;
+  var PARTS = [];   // data/parts.csv 에서 불러와요
   var $ = function (id) { return document.getElementById(id); };
 
   var state = { cat: CATS[0].key, maker: "all", type: "all" };
@@ -140,7 +140,7 @@
         '<div class="part-side">' +
           '<a class="part-link" href="' + esc(p.link.url) + '" target="_blank" rel="noopener">제품 페이지 보기' +
             '<span class="visually-hidden"> (' + esc(p.name) + ", " + kindLabel + ", 새 창)</span></a>" +
-          '<span class="link-kind">' + kindLabel + " 페이지</span>" +
+          '<span class="link-kind">' + kindLabel + " 페이지" + (p.checked ? "<br>" + esc(p.checked) + " 확인" : "") + "</span>" +
         "</div>" +
         '<p class="part-note">' + esc(p.note) + "</p>" +
       "</li>";
@@ -154,5 +154,18 @@
 
   renderTabs();
   renderFilters();
-  renderList();
+  $("part-count").textContent = "부품 목록을 불러오는 중이에요…";
+
+  // ---------- CSV 불러오기 ----------
+  DataLoader.loadParts("data/parts.csv", CATS, TYPES).then(function (res) {
+    PARTS = res.items;
+    if (!PARTS.length) throw new Error("data/parts.csv 에 쓸 수 있는 행이 없어요");
+    renderTabs();
+    renderFilters();
+    renderList();
+  }).catch(function (err) {
+    if (typeof console !== "undefined") console.error(err);
+    $("part-count").textContent = "";
+    $("part-list").innerHTML = '<li class="empty">부품 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 보세요.</li>';
+  });
 })();

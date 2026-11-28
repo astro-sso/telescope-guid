@@ -1,7 +1,8 @@
 (function () {
   "use strict";
 
-  var DATA = window.TELESCOPES;
+  var DATA = [];          // data/telescopes.csv 에서 불러와요
+  var dataState = "loading"; // loading | ready | error
   var TYPES = window.TYPE_LABELS;
 
   // ---------- 질문 ----------
@@ -231,6 +232,17 @@
 
   // ---------- 결과 ----------
   function showResults() {
+    if (dataState !== "ready") {
+      $("wizard").hidden = true;
+      var box = $("results");
+      box.hidden = false;
+      box.innerHTML = '<p class="notice">' + (dataState === "loading"
+        ? "망원경 목록을 아직 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요."
+        : "망원경 목록을 불러오지 못했어요. 새로고침해 보세요.") +
+        '</p><div class="results-actions"><button type="button" class="btn-red" id="btn-retry">추천 결과 다시 보기</button></div>';
+      $("btn-retry").addEventListener("click", showResults);
+      return;
+    }
     $("progress-bar").style.width = "100%";
     var a = answers;
     var inBudget = DATA.filter(function (t) { return t.price[0] <= a.budget; });
@@ -381,7 +393,7 @@
             '<span>도심 관측 <span class="dots" aria-label="3점 만점에 ' + t.city + '점">' + dots(t.city) + "</span></span>" +
           "</div>" +
         "</div>" +
-        '<div class="entry-price"><strong>' + esc(priceText(t)) + "</strong><span>" + basisText(t) + "</span></div>" +
+        '<div class="entry-price"><strong>' + esc(priceText(t)) + "</strong><span>" + basisText(t) + (t.checked ? " · " + esc(t.checked) + " 확인" : "") + "</span></div>" +
       "</li>";
     }).join("");
   }
@@ -397,5 +409,18 @@
   }).join("");
 
   renderQuestion();
-  renderCatalog();
+
+  // ---------- CSV 불러오기 ----------
+  $("catalog-count").textContent = "망원경 목록을 불러오는 중이에요…";
+  DataLoader.loadTelescopes("data/telescopes.csv", TYPES).then(function (res) {
+    DATA = res.items;
+    dataState = DATA.length ? "ready" : "error";
+    if (!DATA.length) throw new Error("data/telescopes.csv 에 쓸 수 있는 행이 없어요");
+    renderCatalog();
+  }).catch(function (err) {
+    dataState = "error";
+    if (typeof console !== "undefined") console.error(err);
+    $("catalog-count").textContent = "";
+    $("entries").innerHTML = '<li class="empty">망원경 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 보세요.</li>';
+  });
 })();
