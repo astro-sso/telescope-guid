@@ -84,12 +84,18 @@
     }
     return null;
   }
+  // 별칭(예전 이름) 표: { "예전 이름": key }
+  function lookupAlias(aliases, value) {
+    if (!aliases || !value) return null;
+    var v = value.trim();
+    return Object.prototype.hasOwnProperty.call(aliases, v) ? aliases[v] : null;
+  }
   function allowed(map) {
     return Object.keys(map).map(function (k) { return map[k].split(" (")[0]; }).join(", ");
   }
 
   // ---------- 망원경 추천 데이터 ----------
-  var T_HEAD = ["아이디", "제품명", "종류", "광학", "가대", "최저가(만원)", "최고가(만원)", "가격기준",
+  var T_HEAD = ["아이디", "제품명", "종류", "광학분류", "가대분류", "광학", "가대", "최저가(만원)", "최고가(만원)", "가격기준",
     "낮수업", "관측회", "화면공유", "동아리", "교사개인", "달행성", "성운은하", "태양", "사진",
     "쉬움", "휴대성", "도심", "좋은점", "아쉬운점", "수업팁", "함께준비", "확인일"];
   var SCORE = {
@@ -98,7 +104,8 @@
   };
   var BASIS = { domestic: "국내최저가", overseas: "해외가환산" };
 
-  function buildTelescopes(text, typeLabels) {
+  function buildTelescopes(text, typeLabels, opticsLabels, mountLabels) {
+    opticsLabels = opticsLabels || {}; mountLabels = mountLabels || {};
     var parsed = toRecords(parseCSV(text));
     var errors = [], items = [], seen = {};
     var miss = missingHeaders(parsed.headers, T_HEAD.filter(function (h) { return h !== "함께준비" && h !== "확인일"; }));
@@ -117,6 +124,8 @@
       var t = {
         id: r["아이디"], name: r["제품명"],
         type: lookupKey(typeLabels, r["종류"]),
+        opticsClass: lookupKey(opticsLabels, r["광학분류"]),
+        mountClass: lookupKey(mountLabels, r["가대분류"]),
         optics: r["광학"], mount: r["가대"],
         price: [Number(r["최저가(만원)"]), Number(r["최고가(만원)"])],
         basis: lookupKey(BASIS, r["가격기준"]),
@@ -133,6 +142,8 @@
       else if (seen[t.id]) errs.push("아이디 \"" + t.id + "\"가 " + seen[t.id] + "행과 겹쳐요");
       if (!t.name) errs.push("제품명이 비어 있어요");
       if (!t.type) errs.push("종류는 다음 중 하나여야 해요: " + allowed(typeLabels));
+      if (!t.opticsClass) errs.push("광학분류는 다음 중 하나여야 해요: " + allowed(opticsLabels));
+      if (!t.mountClass) errs.push("가대분류는 다음 중 하나여야 해요: " + allowed(mountLabels));
       if (!(t.price[0] > 0) || !(t.price[1] >= t.price[0])) errs.push("가격은 0보다 큰 숫자이고 최고가가 최저가보다 크거나 같아야 해요");
       if (!t.basis) errs.push("가격기준은 국내최저가 또는 해외가환산이어야 해요");
       if (!t.pros.length) errs.push("좋은점을 하나 이상 적어 주세요");
@@ -149,20 +160,28 @@
   var P_HEAD = ["부품종류", "제조사", "제품명", "형식", "스펙", "설명", "링크", "링크구분", "확인일"];
   var KIND = { official: "제조사", retailer: "판매처" };
 
-  function buildParts(text, categories, types) {
+  function buildParts(text, categories, types, typeAliases) {
+    typeAliases = typeAliases || {};
     var parsed = toRecords(parseCSV(text));
     var errors = [], items = [];
     var miss = missingHeaders(parsed.headers, P_HEAD.filter(function (h) { return h !== "확인일"; }));
     if (miss.length) return { items: [], errors: ["머리글이 없어요: " + miss.join(", ")] };
-    var catMap = {};
-    categories.forEach(function (c) { catMap[c.key] = c.label; });
+    var catMap = {}, catAlias = {};
+    categories.forEach(function (c) {
+      catMap[c.key] = c.label;
+      (c.aliases || []).forEach(function (a) { catAlias[a] = c.key; });
+    });
 
     parsed.records.forEach(function (r) {
       var errs = [], at = r.__line + "행(" + (r["제품명"] || "이름 없음") + ")";
-      var cat = lookupKey(catMap, r["부품종류"]);
+      var cat = lookupKey(catMap, r["부품종류"]) || lookupAlias(catAlias, r["부품종류"]);
+      var type = cat ? (lookupKey(types[cat] || {}, r["형식"]) || lookupAlias(typeAliases[cat], r["형식"])) : null;
+      if (type && type.indexOf(":") > 0) {   // 예전 이름이 다른 부품 종류로 옮겨진 경우
+        cat = type.split(":")[0]; type = type.split(":")[1];
+      }
       var p = {
         category: cat, maker: r["제조사"], name: r["제품명"],
-        type: cat ? lookupKey(types[cat] || {}, r["형식"]) : null,
+        type: type,
         specs: pairs(r["스펙"]), note: r["설명"],
         link: { url: r["링크"], kind: lookupKey(KIND, r["링크구분"]) },
         checked: r["확인일"] || ""
@@ -204,11 +223,11 @@
     buildParts: buildParts,
     TELESCOPE_HEADERS: T_HEAD,
     PART_HEADERS: P_HEAD,
-    loadTelescopes: function (url, typeLabels) {
-      return fetchText(url).then(function (t) { return report("telescopes.csv", buildTelescopes(t, typeLabels)); });
+    loadTelescopes: function (url, typeLabels, opticsLabels, mountLabels) {
+      return fetchText(url).then(function (t) { return report("telescopes.csv", buildTelescopes(t, typeLabels, opticsLabels, mountLabels)); });
     },
-    loadParts: function (url, categories, types) {
-      return fetchText(url).then(function (t) { return report("parts.csv", buildParts(t, categories, types)); });
+    loadParts: function (url, categories, types, typeAliases) {
+      return fetchText(url).then(function (t) { return report("parts.csv", buildParts(t, categories, types, typeAliases)); });
     }
   };
 });

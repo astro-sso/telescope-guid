@@ -1,16 +1,28 @@
 (function () {
   "use strict";
 
+  var GROUPS = window.PART_GROUPS;
   var CATS = window.PART_CATEGORIES;
   var TYPES = window.PART_TYPES;
+  var ALIASES = window.PART_TYPE_ALIASES || {};
   var PARTS = [];   // data/parts.csv 에서 불러와요
   var $ = function (id) { return document.getElementById(id); };
 
   var state = { cat: CATS[0].key, maker: "all", type: "all" };
+  var lastInGroup = {};   // 분야마다 마지막으로 본 부품 종류
 
-  // 주소 끝의 #mount 같은 값으로 처음 열 탭을 정해요
-  var fromHash = location.hash.replace("#", "");
-  if (CATS.some(function (c) { return c.key === fromHash; })) state.cat = fromHash;
+  // 주소 끝의 #mount 같은 값으로 처음 열 탭을 정해요 (#imaging 처럼 분야 이름도 돼요)
+  function catFromHash(h) {
+    if (CATS.some(function (c) { return c.key === h; })) return h;
+    var g = GROUPS.filter(function (x) { return x.key === h; })[0];
+    return g ? catsOf(g.key)[0].key : null;
+  }
+  function catsOf(groupKey) { return CATS.filter(function (c) { return c.group === groupKey; }); }
+  function catByKey(key) { return CATS.filter(function (c) { return c.key === key; })[0]; }
+  function countOf(catKey) { return PARTS.filter(function (p) { return p.category === catKey; }).length; }
+
+  var first = catFromHash(location.hash.replace("#", ""));
+  if (first) state.cat = first;
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -18,55 +30,75 @@
     });
   }
 
-  // ---------- 탭 ----------
+  // ---------- 탭 (위: 분야, 아래: 부품 종류) ----------
+  function makeTab(id, cls, label, count, on, onClick, controls) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = cls; b.id = id;
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-controls", controls);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+    b.tabIndex = on ? 0 : -1;
+    b.innerHTML = "<span></span><small></small>";
+    b.querySelector("span").textContent = label;
+    b.querySelector("small").textContent = count;
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
   function renderTabs() {
+    var cur = catByKey(state.cat);
+    var gbox = $("part-groups");
+    gbox.innerHTML = "";
+    GROUPS.forEach(function (g) {
+      var n = catsOf(g.key).reduce(function (a, c) { return a + countOf(c.key); }, 0);
+      var b = makeTab("group-" + g.key, "tab", g.label, PARTS.length ? n + "개" : "", g.key === cur.group, function () {
+        selectCat(lastInGroup[g.key] || catsOf(g.key)[0].key, true);
+      }, "part-tabs");
+      b.setAttribute("aria-label", g.label + (PARTS.length ? " (" + n + "개)" : ""));
+      gbox.appendChild(b);
+    });
     var box = $("part-tabs");
     box.innerHTML = "";
-    var lastGroup = null;
-    CATS.forEach(function (c) {
-      if (c.group !== lastGroup) {
-        var g = document.createElement("span");
-        g.className = "tab-group";
-        g.setAttribute("aria-hidden", "true");
-        g.textContent = c.group;
-        box.appendChild(g);
-        lastGroup = c.group;
-      }
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "tab";
-      b.id = "tab-" + c.key;
-      b.setAttribute("role", "tab");
-      b.setAttribute("aria-controls", "part-panel");
-      var on = c.key === state.cat;
-      b.setAttribute("aria-selected", on ? "true" : "false");
-      b.tabIndex = on ? 0 : -1;
-      var count = PARTS.filter(function (p) { return p.category === c.key; }).length;
-      b.innerHTML = "<span></span><small></small>";
-      b.querySelector("span").textContent = c.label;
-      b.querySelector("small").textContent = count + "개";
-      b.setAttribute("aria-label", c.label + " (" + c.group + ", " + count + "개)");
-      b.addEventListener("click", function () { selectCat(c.key, true); });
+    box.setAttribute("aria-labelledby", "group-" + cur.group);
+    catsOf(cur.group).forEach(function (c) {
+      var n = countOf(c.key);
+      var b = makeTab("tab-" + c.key, "subtab", c.label, PARTS.length ? String(n) : "", c.key === state.cat, function () {
+        selectCat(c.key, true);
+      }, "part-panel");
+      b.setAttribute("aria-label", c.label + (PARTS.length ? " (" + n + "개)" : ""));
       box.appendChild(b);
     });
     $("part-panel").setAttribute("aria-labelledby", "tab-" + state.cat);
   }
 
-  // 화살표 키로 탭 이동
-  $("part-tabs").addEventListener("keydown", function (e) {
-    var focusedKey = (document.activeElement && document.activeElement.id || "").replace("tab-", "");
-    var i = CATS.findIndex(function (c) { return c.key === focusedKey; });
-    if (i < 0) i = CATS.findIndex(function (c) { return c.key === state.cat; });
-    if (e.key === "ArrowRight") i = (i + 1) % CATS.length;
-    else if (e.key === "ArrowLeft") i = (i - 1 + CATS.length) % CATS.length;
-    else return;
-    e.preventDefault();
-    selectCat(CATS[i].key, true);
-    $("tab-" + CATS[i].key).focus();
+  // 화살표 키로 탭 이동 (포커스가 있는 탭 기준)
+  function arrowNav(boxId, prefix, keys, onPick) {
+    $(boxId).addEventListener("keydown", function (e) {
+      var focused = (document.activeElement && document.activeElement.id || "").replace(prefix, "");
+      var i = keys().indexOf(focused);
+      if (i < 0) return;
+      var n = keys().length;
+      if (e.key === "ArrowRight") i = (i + 1) % n;
+      else if (e.key === "ArrowLeft") i = (i - 1 + n) % n;
+      else if (e.key === "Home") i = 0;
+      else if (e.key === "End") i = n - 1;
+      else return;
+      e.preventDefault();
+      var k = keys()[i];
+      onPick(k);
+      $(prefix + k).focus();
+    });
+  }
+  arrowNav("part-groups", "group-", function () { return GROUPS.map(function (g) { return g.key; }); }, function (g) {
+    selectCat(lastInGroup[g] || catsOf(g)[0].key, true);
+  });
+  arrowNav("part-tabs", "tab-", function () { return catsOf(catByKey(state.cat).group).map(function (c) { return c.key; }); }, function (k) {
+    selectCat(k, true);
   });
 
   function selectCat(key, push) {
     state.cat = key; state.maker = "all"; state.type = "all";
+    lastInGroup[catByKey(key).group] = key;
     if (push && history.replaceState) history.replaceState(null, "", "#" + key);
     renderTabs();
     renderFilters();
@@ -93,7 +125,7 @@
   }
 
   function renderFilters() {
-    var cat = CATS.filter(function (c) { return c.key === state.cat; })[0];
+    var cat = catByKey(state.cat);
     $("part-desc").textContent = cat.desc;
     var tipsBox = $("part-tips");
     if (cat.tips && cat.tips.length) {
@@ -148,16 +180,17 @@
   }
 
   window.addEventListener("hashchange", function () {
-    var k = location.hash.replace("#", "");
-    if (k !== state.cat && CATS.some(function (c) { return c.key === k; })) selectCat(k, false);
+    var k = catFromHash(location.hash.replace("#", ""));
+    if (k && k !== state.cat) selectCat(k, false);
   });
 
+  lastInGroup[catByKey(state.cat).group] = state.cat;
   renderTabs();
   renderFilters();
   $("part-count").textContent = "부품 목록을 불러오는 중이에요…";
 
   // ---------- CSV 불러오기 ----------
-  DataLoader.loadParts("data/parts.csv", CATS, TYPES).then(function (res) {
+  DataLoader.loadParts("data/parts.csv", CATS, TYPES, ALIASES).then(function (res) {
     PARTS = res.items;
     if (!PARTS.length) throw new Error("data/parts.csv 에 쓸 수 있는 행이 없어요");
     renderTabs();

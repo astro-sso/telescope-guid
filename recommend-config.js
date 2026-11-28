@@ -1,6 +1,7 @@
 // 망원경 추천 페이지 설정
 // 망원경 목록 자체는 data/telescopes.csv 에 있어요. 제품을 추가·수정할 때는 CSV만 고치면 돼요.
-// 여기서는 "종류" 이름과 참고 자료 목록만 관리해요.
+// 여기서는 "종류"·"광학분류"·"가대분류" 이름과 참고 자료 목록만 관리해요.
+// CSV에는 이름(괄호 앞부분)이나 영문 코드 어느 쪽을 적어도 돼요.
 
 window.TYPE_LABELS = {
   beginner: "입문용",
@@ -9,6 +10,26 @@ window.TYPE_LABELS = {
   smart: "스마트 망원경",
   solar: "태양 전용",
   astrophoto: "천체사진"
+};
+
+// 광학 형식 (천체망원경 판매점의 분류를 참고했어요)
+window.OPTICS_LABELS = {
+  achromat: "아크로매트 굴절",
+  apo: "ED·APO 굴절",
+  newton: "뉴턴 반사",
+  compound: "복합광학계 (막스토프·슈미트-카세그레인·RASA)",
+  smart: "스마트 망원경",
+  solar: "Hα 태양 망원경"
+};
+
+// 가대 형식
+window.MOUNT_LABELS = {
+  manual: "수동 경위대",
+  dob: "돕소니언",
+  goto: "자동 도입 경위대",
+  eq: "적도의",
+  allinone: "스마트 일체형",
+  none: "가대 별매"
 };
 
 window.SOURCES = [
@@ -26,5 +47,6 @@ window.SOURCES = [
   { title: "Astronomy Plus – Lunt LS50THa", url: "https://astronomyplus.com/collections/best-seller/products/lunt-ls50tha-single-stack-solar-telescope-pressure-tuned" },
   { title: "Astroshop – Sky-Watcher 망원경 목록", url: "https://www.astroshop.eu/m,Skywatcher?q=camera" },
   { title: "Adorama – Celestron Origin Mark II", url: "https://www.adorama.com/cn12100.html" },
+  { title: "엑소스카이 – 천체망원경 분류 (광학 형식 구분 참고)", url: "https://m.exosky.kr/category/%EC%B2%9C%EC%B2%B4%EB%A7%9D%EC%9B%90%EA%B2%BD/804/" },
   { title: "미국천문학회(AAS) – 망원경·쌍안경용 태양 필터 안전", url: "https://eclipse.aas.org/eye-safety/optics-filters" }
 ];

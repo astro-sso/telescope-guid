@@ -4,6 +4,8 @@
   var DATA = [];          // data/telescopes.csv 에서 불러와요
   var dataState = "loading"; // loading | ready | error
   var TYPES = window.TYPE_LABELS;
+  var OPTICS = window.OPTICS_LABELS;
+  var MOUNTS = window.MOUNT_LABELS;
 
   // ---------- 질문 ----------
   var QUESTIONS = [
@@ -344,7 +346,7 @@
     { key: "b4", label: "200~400만 원", min: 200, max: 400 },
     { key: "b5", label: "400만 원 이상", min: 400, max: Infinity }
   ];
-  var filter = { price: "all", type: "all", sort: "asc" };
+  var filter = { price: "all", type: "all", optics: "all", mount: "all", sort: "asc" };
 
   function makeChips(boxId, items, prop) {
     var box = $(boxId);
@@ -361,6 +363,7 @@
     });
   }
 
+  function shortLabel(s) { return String(s).split(" (")[0]; }
   function dots(n) { return "●●●".slice(0, n) + "○○○".slice(0, 3 - n); }
 
   function renderCatalog() {
@@ -370,19 +373,22 @@
       var p = t.price[0];
       var okP = band.key === "all" || (p > band.min && p <= band.max) || (band.min === 0 && p <= band.max);
       var okT = filter.type === "all" || t.type === filter.type;
-      return okP && okT;
+      var okO = filter.optics === "all" || t.opticsClass === filter.optics;
+      var okM = filter.mount === "all" || t.mountClass === filter.mount;
+      return okP && okT && okO && okM;
     }).sort(function (x, y) { return filter.sort === "asc" ? x.price[0] - y.price[0] : y.price[0] - x.price[0]; });
 
     $("catalog-count").textContent = list.length + "개 모델";
     var ol = $("entries");
     if (!list.length) {
-      ol.innerHTML = '<li class="empty">이 조건에 맞는 모델이 없어요. 가격대나 종류를 바꿔 보세요.</li>';
+      ol.innerHTML = '<li class="empty">이 조건에 맞는 모델이 없어요. 가격대나 형식을 바꿔 보세요.</li>';
       return;
     }
     ol.innerHTML = list.map(function (t) {
       return '<li class="entry" id="m-' + t.id + '">' +
         "<div><h3>" + esc(t.name) + "</h3>" +
-          '<span class="tag"><b>' + esc(TYPES[t.type]) + "</b> · " + esc(t.optics) + " · " + esc(t.mount) + "</span></div>" +
+          '<span class="tag"><b>' + esc(TYPES[t.type]) + "</b> · " + esc(t.optics) + " · " + esc(t.mount) + "</span>" +
+          '<span class="class-tags"><span>' + esc(shortLabel(OPTICS[t.opticsClass])) + "</span><span>" + esc(MOUNTS[t.mountClass]) + "</span></span></div>" +
         '<div class="entry-specs">' +
           '<div class="pc"><div><h4>좋은 점</h4><ul>' + t.pros.map(li).join("") + "</ul></div>" +
           "<div><h4>아쉬운 점</h4><ul>" + t.cons.map(li).join("") + "</ul></div></div>" +
@@ -401,6 +407,11 @@
   makeChips("f-price", PRICE_BANDS, "price");
   var typeItems = [{ key: "all", label: "전체" }].concat(Object.keys(TYPES).map(function (k) { return { key: k, label: TYPES[k] }; }));
   makeChips("f-type", typeItems, "type");
+  function labelItems(map) {
+    return [{ key: "all", label: "전체" }].concat(Object.keys(map).map(function (k) { return { key: k, label: shortLabel(map[k]) }; }));
+  }
+  makeChips("f-optics", labelItems(OPTICS), "optics");
+  makeChips("f-mount", labelItems(MOUNTS), "mount");
   $("f-sort").addEventListener("change", function (e) { filter.sort = e.target.value; renderCatalog(); });
 
   // 출처
@@ -412,7 +423,7 @@
 
   // ---------- CSV 불러오기 ----------
   $("catalog-count").textContent = "망원경 목록을 불러오는 중이에요…";
-  DataLoader.loadTelescopes("data/telescopes.csv", TYPES).then(function (res) {
+  DataLoader.loadTelescopes("data/telescopes.csv", TYPES, OPTICS, MOUNTS).then(function (res) {
     DATA = res.items;
     dataState = DATA.length ? "ready" : "error";
     if (!DATA.length) throw new Error("data/telescopes.csv 에 쓸 수 있는 행이 없어요");

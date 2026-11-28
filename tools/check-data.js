@@ -33,15 +33,20 @@ function show(file, result) {
   }
 }
 
-var t = loader.buildTelescopes(read("data/telescopes.csv"), rc.TYPE_LABELS);
+var t = loader.buildTelescopes(read("data/telescopes.csv"), rc.TYPE_LABELS, rc.OPTICS_LABELS, rc.MOUNT_LABELS);
 show("data/telescopes.csv", t);
-var p = loader.buildParts(read("data/parts.csv"), pc.PART_CATEGORIES, pc.PART_TYPES);
+var p = loader.buildParts(read("data/parts.csv"), pc.PART_CATEGORIES, pc.PART_TYPES, pc.PART_TYPE_ALIASES);
 show("data/parts.csv", p);
 
 // 부품 종류별 개수
 var counts = {};
 p.items.forEach(function (x) { counts[x.category] = (counts[x.category] || 0) + 1; });
-console.log("  부품 종류별: " + pc.PART_CATEGORIES.map(function (c) { return c.label + " " + (counts[c.key] || 0); }).join(", "));
+pc.PART_GROUPS.forEach(function (g) {
+  console.log("  " + g.label + ": " + pc.PART_CATEGORIES.filter(function (c) { return c.group === g.key; })
+    .map(function (c) { return c.label + " " + (counts[c.key] || 0); }).join(", "));
+});
+var orphan = pc.PART_CATEGORIES.filter(function (c) { return !pc.PART_GROUPS.some(function (g) { return g.key === c.group; }); });
+if (orphan.length) { failed = true; console.log("  parts-config.js: 분야(group)가 없는 부품 종류 → " + orphan.map(function (c) { return c.label; }).join(", ")); }
 
 if (failed) {
   console.log("\n위 행을 고친 뒤 다시 검사해 주세요.");
