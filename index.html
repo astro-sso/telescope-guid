@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>망원경 고르기 – 과학 선생님을 위한 망원경 추천</title>
+  <meta name="description" content="수업 방식, 학생 수, 예산에 맞춰 학교에서 쓸 천체망원경을 추천해 드려요.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#finder">본문으로 건너뛰기</a>
+
+  <header class="site-header">
+    <a class="brand" href="#top">망원경 고르기</a>
+    <nav aria-label="주요 메뉴">
+      <a href="#finder">추천받기</a>
+      <a href="#catalog">전체 목록</a>
+      <a href="#guide">고르는 법</a>
+      <a href="#sun-safety">태양 관측 안전</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="sky" id="finder" aria-labelledby="finder-title">
+      <svg class="graticule" aria-hidden="true" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+        <g fill="none" stroke="currentColor" stroke-width="1">
+          <circle cx="980" cy="760" r="300"/>
+          <circle cx="980" cy="760" r="430"/>
+          <circle cx="980" cy="760" r="560"/>
+          <circle cx="980" cy="760" r="690"/>
+          <line x1="980" y1="760" x2="300" y2="-40"/>
+          <line x1="980" y1="760" x2="620" y2="-40"/>
+          <line x1="980" y1="760" x2="980" y2="-40"/>
+          <line x1="980" y1="760" x2="1300" y2="40"/>
+        </g>
+        <g fill="currentColor" class="stars">
+          <circle cx="842" cy="168" r="3"/><circle cx="905" cy="210" r="2"/><circle cx="960" cy="198" r="2.5"/>
+          <circle cx="1012" cy="242" r="2"/><circle cx="1068" cy="230" r="3.2"/><circle cx="1104" cy="300" r="2"/>
+          <circle cx="1040" cy="320" r="2.4"/>
+          <circle cx="640" cy="90" r="1.4"/><circle cx="720" cy="300" r="1.2"/><circle cx="1150" cy="120" r="1.6"/>
+          <circle cx="560" cy="210" r="1.1"/><circle cx="1180" cy="420" r="1.3"/><circle cx="780" cy="420" r="1"/>
+        </g>
+        <polyline class="asterism" points="842,168 905,210 960,198 1012,242 1068,230 1104,300 1040,320 1012,242" fill="none" stroke="currentColor" stroke-width="1"/>
+      </svg>
+
+      <div class="sky-inner">
+        <h1 id="finder-title">우리 학교에 맞는 망원경 찾기</h1>
+        <p class="lede">질문 7개에 답하면 수업 방식, 학생 수, 예산에 맞는 망원경 3대를 골라 드려요.</p>
+
+        <div class="wizard" id="wizard">
+          <div class="wizard-head">
+            <p class="step-count" id="step-count" aria-live="polite"></p>
+            <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+          </div>
+          <fieldset class="question" id="question">
+            <legend id="q-title"></legend>
+            <p class="q-hint" id="q-hint"></p>
+            <div class="options" id="q-options"></div>
+          </fieldset>
+          <div class="wizard-nav">
+            <button type="button" class="btn-ghost" id="btn-back">이전 질문</button>
+            <button type="button" class="btn-red" id="btn-next" hidden>다음</button>
+          </div>
+        </div>
+
+        <div class="results" id="results" hidden tabindex="-1" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="safety" id="sun-safety" aria-labelledby="safety-title">
+      <div class="safety-inner">
+        <h2 id="safety-title">태양을 볼 때는 꼭 지켜 주세요</h2>
+        <p class="safety-lede">망원경은 햇빛을 모으기 때문에 필터 없이 태양을 보면 아주 짧은 순간에도 눈이 영구적으로 다칠 수 있어요.</p>
+        <ul class="safety-list">
+          <li><strong>필터는 망원경 앞쪽(대물렌즈 쪽)에</strong> 끼우는 전구경 태양 필터만 쓰세요. 직접 보는 용도는 ISO 12312-2 인증 제품을 고르세요.</li>
+          <li><strong>접안렌즈 쪽에 끼우는 태양 필터는 쓰지 마세요.</strong> 저가 망원경에 딸려 오는 경우가 있는데 열에 깨질 수 있어 위험해요.</li>
+          <li><strong>일식 안경을 쓰고 망원경을 들여다보지 마세요.</strong> 안경은 맨눈용이라 망원경이 모은 빛을 막지 못해요.</li>
+          <li><strong>파인더(보조 망원경)는 뚜껑을 닫거나 떼어 두세요.</strong> 파인더에는 필터가 없어요.</li>
+          <li><strong>관측 중에는 교사가 망원경 곁을 지켜 주세요.</strong> 필터에 흠집이나 구멍이 보이면 바로 쓰지 말고 교체하세요.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+      <div class="section-head">
+        <h2 id="catalog-title">전체 망원경 목록</h2>
+        <p>가격대와 종류로 골라 보세요. 가격은 2026년 11월에 조사한 참고가예요.</p>
+      </div>
+
+      <div class="filters">
+        <div class="filter-group" role="group" aria-labelledby="f-price-label">
+          <span class="filter-label" id="f-price-label">가격대</span>
+          <div class="chips" id="f-price"></div>
+        </div>
+        <div class="filter-group" role="group" aria-labelledby="f-type-label">
+          <span class="filter-label" id="f-type-label">종류</span>
+          <div class="chips" id="f-type"></div>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label" for="f-sort">정렬</label>
+          <select id="f-sort">
+            <option value="asc">가격 낮은 순</option>
+            <option value="desc">가격 높은 순</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="catalog-count" id="catalog-count" aria-live="polite"></p>
+      <ol class="entries" id="entries"></ol>
+    </section>
+
+    <section class="guide" id="guide" aria-labelledby="guide-title">
+      <div class="section-head">
+        <h2 id="guide-title">학교 망원경, 이렇게 고르세요</h2>
+      </div>
+      <div class="guide-grid">
+        <article>
+          <h3>배율보다 구경</h3>
+          <p>얼마나 크게 보이느냐는 접안렌즈로 바꿀 수 있지만, 얼마나 밝고 자세히 보이느냐는 렌즈나 거울의 지름(구경)이 정해요. 상자에 적힌 "최대 500배" 같은 숫자는 무시해도 괜찮아요.</p>
+        </article>
+        <article>
+          <h3>수업이 낮이라면 태양부터</h3>
+          <p>정규 수업 시간에 볼 수 있는 천체는 사실상 태양과 낮달뿐이에요. 낮 수업이 목적이면 전구경 태양 필터나 태양 전용 망원경을 먼저 고려하세요.</p>
+        </article>
+        <article>
+          <h3>학생이 많으면 화면으로</h3>
+          <p>접안렌즈는 한 번에 한 명만 볼 수 있어요. 한 학급이 함께 보려면 태블릿·프로젝터로 화면을 띄우는 스마트 망원경이 수업 흐름을 덜 끊어요.</p>
+        </article>
+        <article>
+          <h3>누가 옮기고 어디에 둘지</h3>
+          <p>8인치 돕소니언처럼 큰 망원경은 잘 보이지만 혼자 계단을 오르내리기 어려워요. 보관 장소와 관측 장소의 거리를 먼저 확인하세요.</p>
+        </article>
+        <article>
+          <h3>망원경 종류 한눈에</h3>
+          <dl class="types">
+            <dt>굴절식</dt><dd>렌즈로 빛을 모아요. 관리가 쉽고 지상 풍경도 볼 수 있어요.</dd>
+            <dt>반사식·돕소니언</dt><dd>거울로 빛을 모아요. 같은 값에 구경이 가장 크지만 가끔 광축을 맞춰야 해요.</dd>
+            <dt>카타디옵트릭</dt><dd>렌즈와 거울을 함께 써서 경통이 짧아요. 달·행성이 선명해요.</dd>
+            <dt>스마트 망원경</dt><dd>카메라가 내장돼 앱 화면으로 봐요. 도심에서도 성운 사진이 나와요.</dd>
+          </dl>
+        </article>
+        <article>
+          <h3>구매 전에 확인할 것</h3>
+          <p>정식 수입품인지, 국내에서 A/S를 받을 수 있는지, 학교 예산 집행 방식(학교장터 등록 여부 등)에 맞는지 판매처에 먼저 물어보세요. 해외 직구는 고장 시 수리가 어려울 수 있어요.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>가격 안내</strong> 2026년 11월 조사 기준 참고가예요. "국내 최저가"는 국내 가격비교 사이트, "해외가 환산"은 해외 판매가를 원화로 환산한 추정치라 국내 판매가와 다를 수 있어요. 구매 전에 판매처에서 꼭 확인하세요.</p>
+    <details>
+      <summary>조사에 쓴 자료 보기</summary>
+      <ul id="sources"></ul>
+    </details>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
