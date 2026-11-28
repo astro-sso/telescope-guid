@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>부품 정리 – 학교 망원경 길잡이</title>
+  <meta name="description" content="망원경의 필수 부품인 경통, 가대, 삼각대를 제조사별로 정리했어요. 제품명, 주요 스펙, 제품 페이지 링크를 함께 볼 수 있어요.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#parts">본문으로 건너뛰기</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">학교 망원경 길잡이</a>
+    <nav aria-label="주요 메뉴">
+      <a href="index.html">활용 가이드</a>
+      <a href="fov.html">화각 시뮬레이터</a>
+      <a href="parts.html" aria-current="page">부품 정리</a>
+      <a href="recommend.html">망원경 추천</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="parts-hero" aria-labelledby="parts-title">
+      <div class="parts-hero-text">
+        <h1 id="parts-title">부품 정리</h1>
+        <p class="lede">망원경은 경통, 가대, 삼각대 세 부품이 모여 하나가 돼요. 제조사별 대표 제품의 스펙과 제품 페이지를 모아 두었어요.</p>
+      </div>
+      <svg class="stack" viewBox="0 0 320 300" role="img" aria-labelledby="stack-title">
+        <title id="stack-title">경통이 가대 위에, 가대가 삼각대 위에 올라간 구조</title>
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <!-- 경통 -->
+          <g transform="rotate(-28 150 92)">
+            <rect x="72" y="76" width="156" height="34" rx="4"/>
+            <rect x="228" y="70" width="22" height="46" rx="3"/>
+            <rect x="56" y="84" width="16" height="18" rx="2"/>
+            <line x1="104" y1="76" x2="104" y2="110"/>
+            <line x1="178" y1="76" x2="178" y2="110"/>
+          </g>
+          <!-- 가대 -->
+          <rect x="132" y="128" width="40" height="34" rx="4"/>
+          <line x1="152" y1="118" x2="152" y2="128"/>
+          <line x1="172" y1="146" x2="198" y2="170"/>
+          <circle cx="202" cy="174" r="7"/>
+          <!-- 삼각대 -->
+          <rect x="128" y="162" width="48" height="10" rx="2"/>
+          <line x1="136" y1="172" x2="92" y2="282"/>
+          <line x1="152" y1="172" x2="152" y2="286"/>
+          <line x1="168" y1="172" x2="212" y2="282"/>
+          <line x1="112" y1="232" x2="192" y2="232"/>
+        </g>
+        <g class="stack-labels" font-size="13">
+          <line x1="236" y1="58" x2="272" y2="40" stroke="currentColor"/>
+          <text x="276" y="38">경통</text>
+          <line x1="174" y1="140" x2="250" y2="130" stroke="currentColor"/>
+          <text x="254" y="134">가대</text>
+          <line x1="200" y1="262" x2="250" y2="250" stroke="currentColor"/>
+          <text x="254" y="254">삼각대</text>
+        </g>
+      </svg>
+    </section>
+
+    <section class="fit" aria-labelledby="fit-title">
+      <h2 id="fit-title">부품을 맞출 때 확인할 것</h2>
+      <div class="fit-grid">
+        <article>
+          <h3>탑재 하중</h3>
+          <p>경통에 파인더, 카메라, 대각경까지 더한 무게가 가대의 탑재 하중 안에 들어와야 해요. 사진을 찍을 때는 표시된 하중보다 넉넉히 여유를 두는 것이 일반적이에요.</p>
+        </article>
+        <article>
+          <h3>도브테일 규격</h3>
+          <p>경통 아래 막대(도브테일)는 폭이 좁은 V형(빅센 방식, 셀레스트론은 CG-5형)과 넓은 D형(로스만디 방식, 셀레스트론은 CGE형)이 있어요. 가대 새들이 어느 쪽을 받는지 확인하세요.</p>
+        </article>
+        <article>
+          <h3>가대와 삼각대 연결</h3>
+          <p>HEQ5·EQ6-R·CGEM II처럼 전용 삼각대와 세트로 파는 가대가 있고, AZ-GTi·ZWO 가대처럼 3/8인치 볼트로 여러 삼각대에 올릴 수 있는 가대도 있어요.</p>
+        </article>
+        <article>
+          <h3>학교에서의 무게</h3>
+          <p>가대 헤드, 균형추, 삼각대를 합친 무게가 혼자 옮길 수 있는지 먼저 따져 보세요. 하모닉 가대는 균형추가 없어 같은 하중에서 훨씬 가벼워요.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="parts" id="parts" aria-label="부품 목록">
+      <div class="tabs" role="tablist" aria-label="부품 종류" id="part-tabs"></div>
+      <div class="tab-panel" id="part-panel" role="tabpanel">
+        <p class="part-desc" id="part-desc"></p>
+        <div class="filters">
+          <div class="filter-group" role="group" aria-labelledby="f-maker-label">
+            <span class="filter-label" id="f-maker-label">제조사</span>
+            <div class="chips" id="f-maker"></div>
+          </div>
+          <div class="filter-group" role="group" aria-labelledby="f-ptype-label">
+            <span class="filter-label" id="f-ptype-label">종류</span>
+            <div class="chips" id="f-ptype"></div>
+          </div>
+        </div>
+        <p class="catalog-count" id="part-count" aria-live="polite"></p>
+        <ol class="part-list" id="part-list"></ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>안내</strong> 2026년 11월에 제조사와 해외 판매처 페이지를 보고 정리했어요. 링크 옆에 "제조사" 또는 "판매처"로 구분해 두었어요. 스펙은 판매 시기·지역에 따라 바뀔 수 있고, 국내에서 살 때는 정식 수입처와 A/S 가능 여부를 먼저 확인하세요.</p>
+  </footer>
+
+  <script src="parts-data.js"></script>
+  <script src="parts.js"></script>
+</body>
+</html>
