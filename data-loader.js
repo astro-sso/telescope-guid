@@ -157,14 +157,66 @@
   }
 
   // ---------- 부품 데이터 ----------
-  var P_HEAD = ["부품종류", "제조사", "제품명", "형식", "스펙", "설명", "링크", "링크구분", "확인일"];
+  var P_HEAD = ["부품종류", "제조사", "제품명", "형식", "스펙", "화각값", "설명", "링크", "링크구분", "확인일"];
+
+  // ---------- 화각값: 화각 시뮬레이터에서 쓰는 숫자 ----------
+  // 부품 종류별로 적을 수 있는 항목이에요. 비워 두면 시뮬레이터 목록에 나오지 않을 뿐 부품 정리에는 그대로 나와요.
+  var SIM_RULES = {
+    ota: { keys: ["구경", "초점거리", "촬영전용"], example: "구경: 72 | 초점거리: 420" },
+    eyepiece: { keys: ["초점거리", "겉보기시야"], example: "초점거리: 9, 12, 25 | 겉보기 시야: 60" },
+    barlow: { keys: ["배율"], example: "배율: 2" },
+    camera: { keys: ["센서"], example: "센서: 7.68 x 4.32" }
+  };
+  function numOf(v) {
+    // 숫자 뒤에 단위(mm, °, 배, x)만 붙는 것을 허용해요. "8 24"처럼 쉼표가 빠지면 숫자로 보지 않아요.
+    var m = String(v).trim().match(/^(\d+(?:\.\d+)?)\s*(mm|°|도|배|x|×)?$/i);
+    return m ? parseFloat(m[1]) : NaN;
+  }
+  function numList(v) {
+    return String(v).split(/[,·]/).map(function (x) { return x.trim(); }).filter(Boolean).map(numOf);
+  }
+  function buildSim(cat, text, errs) {
+    var raw = pairs(text);
+    if (!raw.length) return null;
+    var rule = SIM_RULES[cat];
+    if (!rule) { errs.push("화각값은 경통·아이피스·바로우·보정렌즈·천체 카메라에만 적어요. 이 행은 비워 두세요"); return null; }
+    var kv = {}, bad = [];
+    raw.forEach(function (pr) {
+      var k = pr[0].replace(/\s+/g, "");
+      if (rule.keys.indexOf(k) < 0 || !pr[1]) bad.push(pr[0] || pr[1]);
+      else kv[k] = pr[1];
+    });
+    var hint = " (예: " + rule.example + ")";
+    if (bad.length) { errs.push("화각값의 \"" + bad.join(", ") + "\" 항목을 알 수 없어요" + hint); return null; }
+    if (cat === "ota") {
+      var ap = numOf(kv["구경"]), fl = numOf(kv["초점거리"]);
+      if (!(ap > 0) || !(fl > 0)) { errs.push("화각값에 구경과 초점거리를 mm 숫자로 적어 주세요" + hint); return null; }
+      return { aperture: ap, fl: fl, photoOnly: /^(예|네|yes|y|o|1)$/i.test(String(kv["촬영전용"] || "").trim()) };
+    }
+    if (cat === "eyepiece") {
+      var fls = numList(kv["초점거리"] || ""), afs = numList(kv["겉보기시야"] || "");
+      var okF = fls.length && fls.every(function (x) { return x > 0; });
+      var okA = afs.length && afs.every(function (x) { return x > 0 && x < 130; });
+      if (!okF || !okA) { errs.push("화각값에 초점거리(mm)와 겉보기 시야(°)를 숫자로 적어 주세요" + hint); return null; }
+      if (afs.length !== 1 && afs.length !== fls.length) { errs.push("겉보기 시야는 하나만 적거나 초점거리 개수(" + fls.length + "개)와 같게 적어 주세요"); return null; }
+      return { eyepieces: fls.map(function (f, i) { return { fl: f, afov: afs.length === 1 ? afs[0] : afs[i] }; }) };
+    }
+    if (cat === "barlow") {
+      var f = numOf(kv["배율"]);
+      if (!(f > 0.2 && f < 6)) { errs.push("화각값의 배율은 0.2~6 사이 숫자로 적어 주세요" + hint); return null; }
+      return { factor: f };
+    }
+    var m = String(kv["센서"] || "").match(/^\s*(\d+(?:\.\d+)?)\s*(?:mm)?\s*[x×*]\s*(\d+(?:\.\d+)?)/i);
+    if (!m) { errs.push("화각값의 센서는 가로 x 세로(mm)로 적어 주세요" + hint); return null; }
+    return { sensor: [parseFloat(m[1]), parseFloat(m[2])] };
+  }
   var KIND = { official: "제조사", retailer: "판매처" };
 
   function buildParts(text, categories, types, typeAliases) {
     typeAliases = typeAliases || {};
     var parsed = toRecords(parseCSV(text));
     var errors = [], items = [];
-    var miss = missingHeaders(parsed.headers, P_HEAD.filter(function (h) { return h !== "확인일"; }));
+    var miss = missingHeaders(parsed.headers, P_HEAD.filter(function (h) { return h !== "확인일" && h !== "화각값"; }));
     if (miss.length) return { items: [], errors: ["머리글이 없어요: " + miss.join(", ")] };
     var catMap = {}, catAlias = {};
     categories.forEach(function (c) {
@@ -186,6 +238,7 @@
         link: { url: r["링크"], kind: lookupKey(KIND, r["링크구분"]) },
         checked: r["확인일"] || ""
       };
+      if (cat) p.sim = buildSim(cat, r["화각값"], errs);
       if (!cat) errs.push("부품종류는 다음 중 하나여야 해요: " + allowed(catMap));
       else if (!p.type) errs.push(catMap[cat] + "의 형식은 다음 중 하나여야 해요: " + allowed(types[cat] || {}));
       if (!p.maker) errs.push("제조사가 비어 있어요");
@@ -223,6 +276,7 @@
     buildParts: buildParts,
     TELESCOPE_HEADERS: T_HEAD,
     PART_HEADERS: P_HEAD,
+    SIM_RULES: SIM_RULES,
     loadTelescopes: function (url, typeLabels, opticsLabels, mountLabels) {
       return fetchText(url).then(function (t) { return report("telescopes.csv", buildTelescopes(t, typeLabels, opticsLabels, mountLabels)); });
     },

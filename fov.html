@@ -26,7 +26,7 @@
   <main>
     <section class="fov-intro">
       <h1>화각 시뮬레이터</h1>
-      <p>망원경과 아이피스(또는 카메라) 값을 넣고 천체를 고르면, 그 천체가 시야에 얼마나 들어오는지 같은 축척으로 그려 보여 줘요.</p>
+      <p>망원경과 아이피스(또는 카메라) 값을 넣고 천체를 고르면, 그 천체가 시야에 얼마나 들어오는지 같은 축척으로 그려 보여 줘요. <a href="parts.html">부품 정리</a>에 있는 경통·아이피스·바로우·천체 카메라도 목록에서 바로 고를 수 있어요.</p>
     </section>
 
     <div class="sim" id="sim">
@@ -62,9 +62,10 @@
 
         <fieldset class="ctl">
           <legend>망원경</legend>
-          <label class="field">모델
+          <label class="field">망원경·경통
             <select id="scope"></select>
           </label>
+          <p class="hint src-note" id="scope-src" hidden></p>
           <div class="pair">
             <label class="field">구경
               <span class="unit"><input type="number" id="ap" min="10" max="1000" step="1" inputmode="decimal"> mm</span>
@@ -82,14 +83,16 @@
               <option value="3">바로우 3×</option>
             </select>
           </label>
+          <p class="hint src-note" id="barlow-src" hidden></p>
           <p class="hint">바로우는 초점거리를 늘려 배율을 높이고, 리듀서는 줄여 시야를 넓혀요.</p>
         </fieldset>
 
         <fieldset class="ctl" id="ep-set">
           <legend>아이피스</legend>
-          <label class="field">종류
+          <label class="field">제품
             <select id="ep-preset"></select>
           </label>
+          <p class="hint src-note" id="ep-src" hidden></p>
           <div class="pair">
             <label class="field">초점거리
               <span class="unit"><input type="number" id="ep" min="2" max="60" step="0.5" inputmode="decimal"> mm</span>
@@ -103,9 +106,10 @@
 
         <fieldset class="ctl" id="cam-set" hidden>
           <legend>카메라</legend>
-          <label class="field">센서
+          <label class="field">카메라·센서
             <select id="cam-preset"></select>
           </label>
+          <p class="hint src-note" id="cam-src" hidden></p>
           <div class="pair">
             <label class="field">센서 가로
               <span class="unit"><input type="number" id="sw" min="1" max="60" step="0.1" inputmode="decimal"> mm</span>
@@ -135,6 +139,8 @@
     <p>망원경 초점거리는 각 제조사·판매처 공개 사양 기준이에요. 천체 크기는 대표값이라 관측 시기에 따라 달라질 수 있어요.</p>
   </footer>
 
+  <script src="parts-config.js"></script>
+  <script src="data-loader.js"></script>
   <script src="fov.js"></script>
 </body>
 </html>

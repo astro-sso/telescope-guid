@@ -59,16 +59,59 @@
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $("view"), ctx = canvas.getContext("2d");
 
-  // ---------- 셀렉트 채우기 ----------
-  function fillSelect(sel, items, customLabel) {
-    items.forEach(function (it, i) {
-      var o = document.createElement("option"); o.value = String(i); o.textContent = it[0]; sel.appendChild(o);
-    });
-    var c = document.createElement("option"); c.value = "custom"; c.textContent = customLabel; sel.appendChild(c);
+  // ---------- 선택 목록 ----------
+  // 기본 예시(위 배열)와 부품 정리(data/parts.csv의 "화각값" 열)에서 불러온 제품을 함께 보여 줘요.
+  // 선택지 값: "s:번호" = 기본 예시, "p:번호" = 부품 정리 제품, "custom" = 직접 입력
+  var PRESETS = {
+    scope: { sel: "scope", fields: ["ap", "fl"], stdLabel: "학교 망원경 (추천 목록)", parts: [],
+      std: SCOPES.map(function (a) { return { label: a[0], vals: [a[1], a[2]] }; }) },
+    ep: { sel: "ep-preset", fields: ["ep", "afov"], stdLabel: "일반 아이피스", parts: [],
+      std: EYEPIECES.map(function (a) { return { label: a[0], vals: [a[1], a[2]] }; }) },
+    cam: { sel: "cam-preset", fields: ["sw", "sh"], stdLabel: "카메라 센서 크기", parts: [],
+      std: SENSORS.map(function (a) { return { label: a[0], vals: [a[1], a[2]] }; }) }
+  };
+  var BARLOW_PARTS = [];   // 부품 정리의 바로우·보정렌즈
+
+  function option(value, text) {
+    var o = document.createElement("option"); o.value = value; o.textContent = text; return o;
   }
-  fillSelect($("scope"), SCOPES, "직접 입력");
-  fillSelect($("ep-preset"), EYEPIECES, "직접 입력");
-  fillSelect($("cam-preset"), SENSORS, "직접 입력");
+  function group(label) {
+    var g = document.createElement("optgroup"); g.label = label; return g;
+  }
+
+  // 부품 정리 제품은 optgroups로 [{label, items:[번호...]}] 형태로 넘겨요
+  function fillPreset(P, optgroups) {
+    var sel = $(P.sel), keep = sel.value;
+    sel.innerHTML = "";
+    var g = group(P.stdLabel);
+    P.std.forEach(function (it, i) { g.appendChild(option("s:" + i, it.label)); });
+    sel.appendChild(g);
+    (optgroups || []).forEach(function (og) {
+      var gg = group(og.label);
+      og.items.forEach(function (i) { gg.appendChild(option("p:" + i, P.parts[i].label)); });
+      sel.appendChild(gg);
+    });
+    sel.appendChild(option("custom", "직접 입력"));
+    if (keep && sel.querySelector('option[value="' + keep + '"]')) sel.value = keep;
+  }
+  function presetItem(P) {
+    var v = $(P.sel).value;
+    if (v === "custom" || !v) return null;
+    var k = v.split(":");
+    return k[0] === "p" ? P.parts[+k[1]] : P.std[+k[1]];
+  }
+  function applyPreset(P) {
+    var it = presetItem(P);
+    if (!it) return;
+    P.fields.forEach(function (f, k) { $(f).value = it.vals[k]; });
+  }
+  function linkPreset(P) {
+    $(P.sel).addEventListener("change", function () { applyPreset(P); update(); });
+    P.fields.forEach(function (f) {
+      $(f).addEventListener("input", function () { $(P.sel).value = "custom"; update(); });
+    });
+  }
+  ["scope", "ep", "cam"].forEach(function (k) { fillPreset(PRESETS[k]); linkPreset(PRESETS[k]); });
 
   var groups = {};
   OBJECTS.forEach(function (o, i) {
@@ -81,29 +124,101 @@
     groups[o.group].appendChild(op);
   });
 
-  function applyPreset(selId, list, fields) {
-    var v = $(selId).value;
-    if (v === "custom") return;
-    var it = list[+v];
-    fields.forEach(function (f, k) { $(f).value = it[k + 1]; });
+  // 바로우·리듀서: 기본 배율 선택지 + 부품 정리 제품
+  function barlowFactor() {
+    var v = $("barlow").value;
+    if (v.indexOf("p:") === 0) return BARLOW_PARTS[+v.slice(2)].factor;
+    return parseFloat(v);
   }
-  function linkPreset(selId, list, fields) {
-    $(selId).addEventListener("change", function () { applyPreset(selId, list, fields); update(); });
-    fields.forEach(function (f) {
-      $(f).addEventListener("input", function () { $(selId).value = "custom"; update(); });
-    });
+  function fillBarlows() {
+    var sel = $("barlow"), keep = sel.value;
+    sel.querySelectorAll("optgroup.from-parts").forEach(function (g) { g.remove(); });
+    if (!BARLOW_PARTS.length) return;
+    var g = group("부품 정리 · 바로우·보정렌즈");
+    g.className = "from-parts";
+    BARLOW_PARTS.forEach(function (b, i) { g.appendChild(option("p:" + i, b.label)); });
+    sel.appendChild(g);
+    if (sel.querySelector('option[value="' + keep + '"]')) sel.value = keep;
   }
-  linkPreset("scope", SCOPES, ["ap", "fl"]);
-  linkPreset("ep-preset", EYEPIECES, ["ep", "afov"]);
-  linkPreset("cam-preset", SENSORS, ["sw", "sh"]);
 
   // 기본값: 헤리티지 130P + 25mm + 오리온 대성운
-  $("scope").value = "2"; applyPreset("scope", SCOPES, ["ap", "fl"]);
-  $("ep-preset").value = "1"; applyPreset("ep-preset", EYEPIECES, ["ep", "afov"]);
-  $("cam-preset").value = "1"; applyPreset("cam-preset", SENSORS, ["sw", "sh"]);
+  $("scope").value = "s:2"; applyPreset(PRESETS.scope);
+  $("ep-preset").value = "s:1"; applyPreset(PRESETS.ep);
+  $("cam-preset").value = "s:1"; applyPreset(PRESETS.cam);
   $("object").value = "6";
 
   ["barlow", "object"].forEach(function (id) { $(id).addEventListener("change", update); });
+
+  // ---------- 고른 제품 안내 (부품 정리 링크) ----------
+  function sourceNote(boxId, part, extra) {
+    var box = $(boxId);
+    if (!part) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    box.innerHTML = (extra ? '<span class="src-warn">' + esc(extra) + "</span> " : "") +
+      '<a href="parts.html#' + part.category + '">부품 정리에서 ' + esc(part.maker + " " + part.name) + " 보기</a>";
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function updateSources() {
+    var sc = presetItem(PRESETS.scope), ep = presetItem(PRESETS.ep), cam = presetItem(PRESETS.cam);
+    var bv = $("barlow").value, bp = bv.indexOf("p:") === 0 ? BARLOW_PARTS[+bv.slice(2)] : null;
+    var warn = sc && sc.part && sc.part.sim.photoOnly && mode() === "eyepiece"
+      ? "이 경통은 촬영 전용이라 아이피스로 볼 수 없어요. '카메라로 찍기'로 바꿔 보세요." : "";
+    sourceNote("scope-src", sc && sc.part, warn);
+    sourceNote("barlow-src", bp && bp.part);
+    sourceNote("ep-src", ep && ep.part);
+    sourceNote("cam-src", cam && cam.part);
+  }
+
+  // ---------- 부품 정리 CSV 불러오기 ----------
+  function epLabel(part, e, many) {
+    var base = part.maker + " " + part.name.replace(/\s*시리즈$/, "");
+    if (!many) return base + " (" + e.afov + "°)";
+    return base + (/\d\s*mm$/.test(base) ? " · " : " ") + e.fl + "mm (" + e.afov + "°)";
+  }
+  if (window.DataLoader && window.PART_CATEGORIES) {
+    DataLoader.loadParts("data/parts.csv", window.PART_CATEGORIES, window.PART_TYPES, window.PART_TYPE_ALIASES).then(function (res) {
+      var withSim = res.items.filter(function (p) { return p.sim; });
+      // 경통
+      var otaIdx = [];
+      withSim.filter(function (p) { return p.category === "ota"; }).forEach(function (p) {
+        otaIdx.push(PRESETS.scope.parts.length);
+        PRESETS.scope.parts.push({ label: p.maker + " " + p.name + (p.sim.photoOnly ? " – 촬영 전용" : ""), vals: [p.sim.aperture, p.sim.fl], part: p });
+      });
+      fillPreset(PRESETS.scope, otaIdx.length ? [{ label: "부품 정리 · 경통", items: otaIdx }] : []);
+      // 아이피스: 제품(시리즈)마다 묶음
+      var epGroups = [];
+      withSim.filter(function (p) { return p.category === "eyepiece"; }).forEach(function (p) {
+        var items = [], many = p.sim.eyepieces.length > 1;
+        p.sim.eyepieces.forEach(function (e) {
+          items.push(PRESETS.ep.parts.length);
+          PRESETS.ep.parts.push({ label: epLabel(p, e, many), vals: [e.fl, e.afov], part: p });
+        });
+        epGroups.push({ label: "부품 정리 · " + p.maker + " " + p.name, items: items });
+      });
+      fillPreset(PRESETS.ep, epGroups);
+      // 카메라
+      var camIdx = [];
+      withSim.filter(function (p) { return p.category === "camera"; }).forEach(function (p) {
+        camIdx.push(PRESETS.cam.parts.length);
+        PRESETS.cam.parts.push({ label: p.maker + " " + p.name + " (" + p.sim.sensor[0] + " × " + p.sim.sensor[1] + "mm)", vals: p.sim.sensor, part: p });
+      });
+      fillPreset(PRESETS.cam, camIdx.length ? [{ label: "부품 정리 · 천체 카메라", items: camIdx }] : []);
+      // 바로우·보정렌즈
+      withSim.filter(function (p) { return p.category === "barlow"; }).forEach(function (p) {
+        BARLOW_PARTS.push({ label: p.maker + " " + p.name + " (" + p.sim.factor + "×)", factor: p.sim.factor, part: p });
+      });
+      fillBarlows();
+      update();
+    }).catch(function (err) {
+      // 불러오지 못해도 기본 예시로 시뮬레이터는 그대로 써요
+      if (typeof console !== "undefined") console.warn("부품 목록을 불러오지 못해 기본 예시만 보여요.", err);
+    });
+  }
+
   document.querySelectorAll('input[name="mode"]').forEach(function (r) {
     r.addEventListener("change", function () {
       var cam = mode() === "camera";
@@ -130,7 +245,7 @@
   // ---------- 계산 ----------
   function compute() {
     var obj = OBJECTS[+$("object").value];
-    var ap = num("ap"), fl = num("fl"), b = parseFloat($("barlow").value);
+    var ap = num("ap"), fl = num("fl"), b = barlowFactor();
     var m = mode();
     var res = { obj: obj, mode: m, ap: ap, fl: fl, b: b, ok: true };
     if (!(ap > 0 && fl > 0)) { res.ok = false; res.err = "망원경 구경과 초점거리를 0보다 큰 숫자로 넣어 주세요."; return res; }
@@ -168,6 +283,10 @@
 
   function adviceOf(r) {
     var a = [], obj = r.obj, maj = obj.size[0];
+    var sc = presetItem(PRESETS.scope);
+    if (r.mode === "eyepiece" && sc && sc.part && sc.part.sim.photoOnly) {
+      a.push("고른 경통은 촬영 전용이라 실제로는 아이피스로 볼 수 없어요. 아래 값은 계산상 참고만 하세요.");
+    }
     if (r.mode === "eyepiece") {
       if (obj.id === "albireo") {
         var dawes = 116 / r.ap / 60; // 분
@@ -424,6 +543,7 @@
   function stat(label, value) { return "<div><dt>" + label + "</dt><dd>" + value + "</dd></div>"; }
 
   function update() {
+    updateSources();
     var r = compute();
     resize();
     draw(r);
